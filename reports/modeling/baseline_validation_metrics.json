@@ -1,0 +1,8 @@
+{
+    "model": "RandomForestClassifier",
+    "accuracy": 0.9948453608247423,
+    "macro_f1": 0.994457131599319,
+    "weighted_f1": 0.9948420957246634,
+    "validation_records": 582,
+    "training_records": 2324
+}

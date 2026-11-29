@@ -1,0 +1,292 @@
+# Optimization Algorithms Course Project
+
+## 1. Dataset Overview
+
+- **Dataset:** Gas Sensor Array Drift Dataset
+- **Source:** UCI Machine Learning Repository
+- **Total records:** 13,910
+- **Features:** 128 numerical features
+- **Classes:** 6
+- **Batches:** 10
+
+Each record contains:
+- `batch`: Original batch identifier (1–10).
+- `label`: Class label (1–6).
+- `feature_1` to `feature_128`: Sensor measurements.
+
+## Dataset Background and Temporal Organization
+
+The dataset was collected using an array of 16 chemical gas sensors. Each sensor contributes 8 derived measurements, resulting in 128 numerical features per record.
+
+The six class labels represent the following gases:
+
+| Label | Gas |
+|---|---|
+| 1 | Ethanol |
+| 2 | Ethylene |
+| 3 | Ammonia |
+| 4 | Acetaldehyde |
+| 5 | Acetone |
+| 6 | Toluene |
+
+The measurements were collected over a period of 36 months and organized into ten chronological batches. The batches represent groups of measurement months rather than equally sized time intervals.
+
+The dataset does not provide an individual timestamp for every record.
+Temporal information is represented by the original batch identifiers
+and their associated month IDs. Therefore, batch-level temporal ordering
+is preserved without assigning artificial timestamps to individual records.
+
+
+The original batch-to-month organization is:
+
+| Batch | Original Month IDs |
+|---|---|
+| 1 | 1, 2 |
+| 2 | 3, 4, 8, 9, 10 |
+| 3 | 11, 12, 13 |
+| 4 | 14, 15 |
+| 5 | 16 |
+| 6 | 17, 18, 19, 20 |
+| 7 | 21 |
+| 8 | 22, 23 |
+| 9 | 24, 30 |
+| 10 | 36 |
+
+Preserving the original batch identifiers is important because the dataset was designed to support research on sensor drift and classification performance over time.
+
+**Official source:** [UCI Gas Sensor Array Drift Dataset](https://archive.ics.uci.edu/dataset/224/gas%2Bsensor%2Barray%2Bdrift%2Bdataset)
+
+**Dataset DOI:** https://doi.org/10.24432/C5RP6W
+
+## 2. Records per Batch
+
+| Batch | Records |
+|---|---:|
+| 1 | 445 |
+| 2 | 1,244 |
+| 3 | 1,586 |
+| 4 | 161 |
+| 5 | 197 |
+| 6 | 2,300 |
+| 7 | 3,613 |
+| 8 | 294 |
+| 9 | 470 |
+| 10 | 3,600 |
+| **Total** | **13,910** |
+
+## 3. Class Distribution
+
+| Label | Records |
+|---|---:|
+| 1 | 2,565 |
+| 2 | 2,926 |
+| 3 | 1,641 |
+| 4 | 1,936 |
+| 5 | 3,009 |
+| 6 | 1,833 |
+
+The dataset has an imbalanced class distribution.
+
+## 4. Data Quality and Preprocessing
+
+The preprocessing pipeline:
+1. Loads all ten original batch files.
+2. Extracts 128 numerical features and the original class label.
+3. Preserves the batch identifier.
+4. Validates columns, labels, and feature values.
+5. Checks missing and non-finite values.
+6. Saves the combined dataset as a CSV file.
+
+Validation results:
+- 13,910 records loaded successfully.
+- 128 features per record.
+- 0 missing values.
+- 0 non-finite feature values.
+- 0 duplicate rows in the processed CSV.
+- 0 constant features.
+
+The processed CSV is not scaled. The preprocessing module provides `StandardScaler` and `RobustScaler`. Scalers must be fitted on training data only to avoid data leakage.
+
+## 5. Outlier Analysis
+
+Outliers were identified using the IQR 1.5 rule.
+
+Detected values were preserved because statistical outliers are not necessarily incorrect sensor measurements.
+
+## 6. Exploratory Data Analysis
+
+The EDA includes:
+- Overall class distribution.
+- Number of records per batch.
+- Class distribution across batches.
+- Feature standard deviation analysis.
+- IQR-based outlier analysis.
+- Correlation analysis for the first 20 features.
+
+The EDA script automatically regenerates three CSV reports in `reports/`:
+- `class_distribution_by_batch.csv`
+- `feature_summary.csv`
+- `outlier_summary.csv`
+
+Generated figures are stored in `results/figures/`:
+
+| File | Description |
+|---|---|
+| `class_distribution.png` | Overall class distribution |
+| `records_per_batch.png` | Records per batch |
+| `class_distribution_by_batch.png` | Classes across batches |
+| `top_features_std.png` | Top 15 features by standard deviation |
+| `top_features_outliers.png` | Top 15 features by IQR outlier percentage |
+| `feature_correlation_heatmap.png` | Correlation heatmap for the first 20 features |
+
+## 7. Project Structure
+
+```text
+data/
+  raw/gas_sensor_drift/Dataset/
+  processed/gas_sensor_drift_all_batches.csv
+src/data/
+  preprocessing.py
+  eda.py
+reports/
+  class_distribution_by_batch.csv
+  feature_summary.csv
+  outlier_summary.csv
+results/figures/
+notebooks/
+models/
+main.py
+requirements.txt
+README.md
+```
+
+## 8. Installation and Execution
+
+Activate the virtual environment:
+
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Run preprocessing:
+
+```bash
+python src/data/preprocessing.py
+```
+
+Generate EDA figures:
+
+```bash
+python src/data/eda.py
+```
+
+## 9. Handoff Notes
+
+Original batches, labels, and feature values are preserved.
+
+Temporal splitting, drift scenario construction, and emerging-class experiments are left for the next project stage.
+
+Scalers must be fitted using training data only to avoid data leakage.
+
+## 10. Temporal Feature Drift Analysis
+
+A temporal comparison was performed between historical batches (1-5)
+and future batches (6-10).
+
+The analysis compared feature means within each class to reduce the
+effect of differences in class proportions between the two periods.
+
+For each class and feature, the absolute pooled standardized mean
+difference was calculated:
+
+\[
+SMD = \frac{|\mu_{future} - \mu_{historical}|}
+{SD_{pooled}}
+\]
+
+The results indicate measurable within-class feature changes:
+
+| Class | Features with SMD >= 0.5 | Features with SMD >= 1.0 | Mean SMD |
+|---|---:|---:|---:|
+| 1 | 83 | 32 | 0.7122 |
+| 2 | 70 | 12 | 0.5736 |
+| 3 | 36 | 9 | 0.4011 |
+| 4 | 113 | 96 | 1.3014 |
+| 5 | 35 | 13 | 0.4076 |
+| 6 | 116 | 77 | 1.8880 |
+
+Class 4 shows substantial feature changes, while Class 6 has the
+largest mean shift. However, Class 6 has only 79 historical records,
+so its estimates should be interpreted cautiously.
+
+These results provide evidence of temporal changes in feature means
+within classes. They do not, by themselves, prove a complete
+distribution shift or concept drift.
+
+Detailed results for all 768 class-feature combinations are stored in:
+
+`reports/scenarios/within_class_feature_shift.csv`
+
+## 11. Class Distribution Shift (P(Y))
+
+The class distributions of historical batches (1-5) and future
+batches (6-10) were compared to investigate prior probability shift.
+
+The comparison revealed changes in class proportions:
+
+| Class | Historical % | Future % | Change (percentage points) |
+|---|---:|---:|---:|
+| 1 | 19.57 | 18.04 | -1.53 |
+| 2 | 27.66 | 18.69 | -8.97 |
+| 3 | 11.86 | 11.77 | -0.09 |
+| 4 | 12.52 | 14.41 | +1.89 |
+| 5 | 26.20 | 20.02 | -6.19 |
+| 6 | 2.17 | 17.07 | +14.89 |
+
+The most notable change is the increase in Class 6 from 2.17%
+to 17.07% of the records.
+
+These observations provide evidence of a temporal change in
+the class prior distribution, consistent with prior probability
+shift (P(Y) shift).
+
+Detailed counts and percentages are stored in:
+
+`reports/scenarios/class_distribution_shift.csv`
+
+
+## 12. Random Forest Hyperparameter Optimization
+
+Three configurations were evaluated using the same training
+and validation split:
+
+- Baseline Random Forest
+- PSO-optimized Random Forest
+- SA-optimized Random Forest
+
+Both PSO and SA used a budget of 40 objective evaluations.
+Macro F1 was used as the optimization objective.
+
+### Final Test Results
+
+| Model | Accuracy | Macro F1 |
+|---|---:|---:|
+| Baseline | 0.987620 | 0.984842 |
+| PSO | 0.983494 | 0.973331 |
+| SA | 0.983494 | 0.971611 |
+
+The Baseline Random Forest achieved the best performance
+on the held-out test set.
+
+Although SA achieved a slightly higher validation score,
+this improvement did not generalize to the test set.
+Therefore, the baseline configuration was retained as
+the best-performing model.
+
+Detailed results are available in `reports/modeling/`.

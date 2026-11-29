@@ -1,0 +1,26 @@
+Random Forest Hyperparameter Optimization Conclusion
+
+Three configurations were evaluated:
+1. Baseline Random Forest
+2. PSO-optimized Random Forest
+3. SA-optimized Random Forest
+
+Both PSO and SA used 40 objective evaluations.
+
+Validation results:
+Baseline Macro F1: 0.994457
+PSO Macro F1:      0.994457
+SA Macro F1:       0.994650
+
+Final test results:
+Baseline Macro F1: 0.984842
+PSO Macro F1:      0.973331
+SA Macro F1:       0.971611
+
+Conclusion:
+The baseline model achieved the highest Macro F1 on the
+held-out test set. The small validation improvement from
+SA did not generalize to the test set.
+
+Therefore, Baseline Random Forest is retained as the
+best-performing model for the current experiment.
