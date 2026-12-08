@@ -302,9 +302,27 @@ Detailed results are available in `reports/modeling/`.
 A Genetic Algorithm optimizer (`src/models/ga_optimizer.py`) was implemented using the exact same search space, `Macro F1` objective (`src/models/objective.py`), and 40-evaluation budget as PSO and SA:
 - **Population & Generations:** 8 individuals across 1 initial + 4 evolved generations ($8 \times 5 = 40$ evaluations).
 - **Genetic Operators:** Tournament selection ($k=3$), uniform crossover ($p_c = 0.8$), random resetting mutation ($p_m = 0.25$), and elitism (top 2 individuals preserved per generation).
+- **Best Validation Macro F1:** `0.994457` (achieved in Generation 4).
+- **Best Hyperparameters:** `n_estimators=150`, `max_depth=None`, `min_samples_split=8`, `min_samples_leaf=4`, `max_features="sqrt"`.
 
-### Unified Evaluation Framework (M5)
-A standalone unified evaluation pipeline (`src/models/unified_evaluation.py`) was added to benchmark all four models (`Baseline`, `PSO`, `SA`, `GA`) consistently using Accuracy, Macro F1, Weighted F1, and training time across:
-1. Standard modeling split (`train.csv` vs. `test.csv`).
+### Unified Cross-Scenario Evaluation (M5)
+A standalone unified evaluation pipeline (`src/models/unified_evaluation.py`) benchmarked all four models (`Baseline`, `PSO`, `SA`, `GA`) across standard and drift scenarios (`reports/modeling/m5_unified_comparison.csv`):
+
+| Scenario | Model | Accuracy | Macro F1 | Weighted F1 | Train Time (s) |
+|---|---|---:|---:|---:|---:|
+| Standard Test Split | Baseline | 0.987620 | 0.984447 | 0.987625 | 4.0730 |
+| Standard Test Split | PSO | 0.986245 | 0.979253 | 0.986304 | 3.9127 |
+| Standard Test Split | SA | 0.983494 | 0.970997 | 0.983428 | 17.0270 |
+| Standard Test Split | GA | 0.986245 | 0.979253 | 0.986304 | 1.9493 |
+| Temporal Drift (Batches 1-5 → 6-10) | Baseline | 0.516201 | 0.463218 | 0.481485 | 4.9894 |
+| Temporal Drift (Batches 1-5 → 6-10) | PSO | 0.488567 | 0.442800 | 0.460412 | 4.9347 |
+| Temporal Drift (Batches 1-5 → 6-10) | SA | 0.429114 | 0.390988 | 0.411768 | 22.3011 |
+| Temporal Drift (Batches 1-5 → 6-10) | GA | 0.484577 | 0.440098 | 0.457963 | 2.4194 |
+| P(X) Feature Shift | Baseline | 0.627030 | 0.484568 | 0.625958 | 4.8900 |
+| P(X) Feature Shift | PSO | 0.590421 | 0.462025 | 0.597533 | 4.9050 |
+| P(X) Feature Shift | SA | 0.528214 | 0.405527 | 0.541781 | 22.5484 |
+| P(X) Feature Shift | GA | 0.590146 | 0.461352 | 0.598039 | 2.4117 |
+
+**Key Finding:** GA matched PSO's held-out test performance (`0.986245` accuracy, `0.979253` Macro F1) and significantly outperformed SA across all drift scenarios while cutting training time roughly in half compared to PSO and Baseline (`1.95s` vs. `3.91s` and `4.07s`). `test.csv`).
 2. Temporal drift scenario (`historical_batches_1_5.csv` vs. `future_batches_6_10.csv`).
 3. Feature distribution shift scenario (`px_shift_historical.csv` vs. `px_shift_future.csv`).
