@@ -290,3 +290,21 @@ Therefore, the baseline configuration was retained as
 the best-performing model.
 
 Detailed results are available in `reports/modeling/`.
+
+
+## 13. Genetic Algorithm (GA) & Unified Cross-Scenario Evaluation (M3 & M5)
+
+**Contributors (M3 & M5):**
+- **Abdalluh Majdi Al-Khasawneh** | ID: `177406`
+- **Mohammad Mosleh Freaht** | ID: `179770`
+
+### Genetic Algorithm Optimization (M3)
+A Genetic Algorithm optimizer (`src/models/ga_optimizer.py`) was implemented using the exact same search space, `Macro F1` objective (`src/models/objective.py`), and 40-evaluation budget as PSO and SA:
+- **Population & Generations:** 8 individuals across 1 initial + 4 evolved generations ($8 \times 5 = 40$ evaluations).
+- **Genetic Operators:** Tournament selection ($k=3$), uniform crossover ($p_c = 0.8$), random resetting mutation ($p_m = 0.25$), and elitism (top 2 individuals preserved per generation).
+
+### Unified Evaluation Framework (M5)
+A standalone unified evaluation pipeline (`src/models/unified_evaluation.py`) was added to benchmark all four models (`Baseline`, `PSO`, `SA`, `GA`) consistently using Accuracy, Macro F1, Weighted F1, and training time across:
+1. Standard modeling split (`train.csv` vs. `test.csv`).
+2. Temporal drift scenario (`historical_batches_1_5.csv` vs. `future_batches_6_10.csv`).
+3. Feature distribution shift scenario (`px_shift_historical.csv` vs. `px_shift_future.csv`).
