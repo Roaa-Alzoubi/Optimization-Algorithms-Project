@@ -1,0 +1,13 @@
+scenario,model,accuracy,macro_f1,weighted_f1,train_time_sec
+Standard_Test_Split,Baseline,0.98762,0.984447,0.987625,4.073
+Standard_Test_Split,PSO,0.986245,0.979253,0.986304,3.9127
+Standard_Test_Split,SA,0.983494,0.970997,0.983428,17.027
+Standard_Test_Split,GA,0.986245,0.979253,0.986304,1.9493
+Temporal_Drift_1_5_to_6_10,Baseline,0.516201,0.463218,0.481485,4.9894
+Temporal_Drift_1_5_to_6_10,PSO,0.488567,0.4428,0.460412,4.9347
+Temporal_Drift_1_5_to_6_10,SA,0.429114,0.390988,0.411768,22.3011
+Temporal_Drift_1_5_to_6_10,GA,0.484577,0.440098,0.457963,2.4194
+PX_Feature_Shift,Baseline,0.62703,0.484568,0.625958,4.89
+PX_Feature_Shift,PSO,0.590421,0.462025,0.597533,4.905
+PX_Feature_Shift,SA,0.528214,0.405527,0.541781,22.5484
+PX_Feature_Shift,GA,0.590146,0.461352,0.598039,2.4117

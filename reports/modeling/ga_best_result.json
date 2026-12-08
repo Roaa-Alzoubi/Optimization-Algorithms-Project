@@ -1,0 +1,14 @@
+{
+    "algorithm": "GA",
+    "evaluations": 40,
+    "population_size": 8,
+    "generations": 4,
+    "best_macro_f1": 0.994457131599319,
+    "best_params": {
+        "n_estimators": 150,
+        "max_depth": null,
+        "min_samples_split": 8,
+        "min_samples_leaf": 4,
+        "max_features": "sqrt"
+    }
+}
