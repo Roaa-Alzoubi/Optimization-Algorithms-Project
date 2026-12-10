@@ -1,0 +1,10 @@
+Task,Owner,Where,Files
+T1 project folder,Member 1,Section 1,folders + README.md
+T2–T3 dataset choice & description,Member 1,Section 2,"results/tables/T3_*.csv, fig01"
+T4 preprocessing (fit on train only),Member 1,"Sections 3, 3.1","models/preprocessor.joblib, data/processed/base.npz, T4_*.csv"
+T5 four scenarios + comparisons,Member 2,Sections 4–6,"data/scenarios/*, T5_*.csv, fig02–fig07"
+T8 (compact) classifier choice,Member 1,Section 7,T8_model_comparison_compact.csv
+T9–T10 PSO & SA hyper-parameter search,Member 1,Section 7.1,"T9_hpo_history.csv, T9_best_params.json, src/hpo.py, fig08"
+T11 evaluation on S0 + 4 scenarios,Member 1,Section 8,"T11_scenario_metrics.csv, T11_per_class_precision_recall.csv, models/rf_*.joblib"
+T12–T13 GD / SGD / Newton (+ SGD/Adam/RMSprop MLP),Member 2,Section 9,"T12_*.csv, fig09–fig11"
+"Phase 3: P(X) & P(Y) evaluation, discussion",Members 1+2,Section 10,"T22_table1/2_*.csv, reports/members_1_2_observations.md"
