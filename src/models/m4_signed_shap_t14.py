@@ -2,7 +2,8 @@
 Member 4 - T14/T16 improvements (adds to xai_pipeline_tasks18_22.py, does not replace it).
 
 What this script adds that the existing pipeline does not have:
-  1. SHAP from the OPTIMIZED classifier (T14), via --params.
+  1. SHAP from the OPTIMIZED classifier (T14), read from
+     results/tables/T13_hpo_best_models.json.
   2. SIGNED SHAP values for the predicted class (direction kept), plus
      record_id and predicted_label columns (T16).
   3. Ablation: XAI-retrained classifier on signed vs. absolute SHAP,
@@ -10,11 +11,13 @@ What this script adds that the existing pipeline does not have:
   4. Leakage check for the emerging-class scenario.
 
 Outputs (the team's files in xai_datasets/ are NOT overwritten):
-  xai_datasets/signed/<scenario>_<part>_shap_signed.csv
-  results/tables/T14_signed_vs_abs_shap.csv
+  xai_datasets/signed_<model>/<scenario>_<part>_shap_signed.csv
+  results/tables/T14_signed_vs_abs_shap_<model>.csv   (<model> = GA/PSO/SA/rf200)
 
 Usage (from project root):
-  python src/models/m4_signed_shap_t14.py --params "{\"n_estimators\": 190, \"max_depth\": 39}"
+  python src/models/m4_signed_shap_t14.py              (best HPO model)
+  python src/models/m4_signed_shap_t14.py --algo GA    (a specific one)
+  python src/models/m4_signed_shap_t14.py --baseline   (team's RF-200)
 """
 import argparse
 import json
@@ -34,8 +37,8 @@ import common  # noqa: E402
 
 SEED = 42
 XAI_DIR = ROOT / "xai_datasets"
-OUT_DIR = XAI_DIR / "signed"
 TAB_DIR = ROOT / "results" / "tables"
+HPO_FILE = TAB_DIR / "T13_hpo_best_models.json"
 
 
 def ga_feature_idx():
@@ -44,6 +47,20 @@ def ga_feature_idx():
     names = [c[len("shap_"):] for c in header if c.startswith("shap_")]
     all_names = list(common.get_scenario("S0_baseline", ROOT)["feature_names"])
     return [all_names.index(n) for n in names]
+
+
+def load_params(algo="best", baseline=False):
+    """Optimized RF hyperparameters from T13 (chosen by VALIDATION F1, never test)."""
+    if baseline or not HPO_FILE.exists():
+        if not baseline:
+            print(f"NOTE: {HPO_FILE} not found -> using RF-200")
+        return {"n_estimators": 200}, "rf200"
+    hpo = json.loads(HPO_FILE.read_text())
+    if algo == "best":
+        algo = max(hpo, key=lambda a: hpo[a]["val_macro_f1"])
+    print(f"Explainer model = {algo}-optimized RF "
+          f"(val macro-F1 {hpo[algo]['val_macro_f1']})")
+    return hpo[algo]["params"], algo
 
 
 def to_3d(sv, n_classes):
@@ -65,11 +82,14 @@ def xai_score(Xtr, ytr, Xte, yte):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--params", default='{"n_estimators": 200}',
-                    help="JSON of the optimized RandomForest hyperparameters")
+    ap.add_argument("--algo", default="best", choices=["best", "GA", "PSO", "SA"],
+                    help="Which T13 HPO result to use (best = highest val F1)")
+    ap.add_argument("--baseline", action="store_true",
+                    help="Use the team's fixed RF-200 instead of the HPO model")
     args = ap.parse_args()
-    params = json.loads(args.params)
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    params, tag = load_params(args.algo, args.baseline)
+    out_dir = XAI_DIR / f"signed_{tag}"
+    out_dir.mkdir(parents=True, exist_ok=True)
     TAB_DIR.mkdir(parents=True, exist_ok=True)
 
     feature_idx = ga_feature_idx()
@@ -112,7 +132,7 @@ def main():
             df.insert(0, "record_id", np.arange(len(X)))
             df["predicted_label"] = pred
             df["target_label"] = y
-            df.to_csv(OUT_DIR / f"{sc_name}_{part}_shap_signed.csv", index=False)
+            df.to_csv(out_dir / f"{sc_name}_{part}_shap_signed.csv", index=False)
             tables[part] = (signed, absmean, y)
 
         if "train" in tables and "test" in tables:
@@ -127,9 +147,10 @@ def main():
             print(f"{sc_name:15s} abs F1={abs_f1:.4f}  signed F1={sgn_f1:.4f}")
 
     res = pd.DataFrame(rows)
-    res.to_csv(TAB_DIR / "T14_signed_vs_abs_shap.csv", index=False)
-    print(f"\nSaved signed SHAP tables to {OUT_DIR}")
-    print(f"Saved comparison to {TAB_DIR / 'T14_signed_vs_abs_shap.csv'}")
+    res.insert(1, "explainer_model", tag)
+    res.to_csv(TAB_DIR / f"T14_signed_vs_abs_shap_{tag}.csv", index=False)
+    print(f"\nSaved signed SHAP tables to {out_dir}")
+    print(f"Saved comparison to {TAB_DIR / f'T14_signed_vs_abs_shap_{tag}.csv'}")
 
 
 if __name__ == "__main__":
