@@ -1,0 +1,41 @@
+{
+  "GA": {
+    "val_macro_f1": 0.9806,
+    "hist_test_macro_f1": 0.9785,
+    "total_seconds": 8.63,
+    "params": {
+      "n_estimators": 193,
+      "max_depth": 27,
+      "min_samples_split": 9,
+      "min_samples_leaf": 2,
+      "max_features": 0.1601,
+      "class_weight": null
+    }
+  },
+  "PSO": {
+    "val_macro_f1": 0.9811,
+    "hist_test_macro_f1": 0.9787,
+    "total_seconds": 12.59,
+    "params": {
+      "n_estimators": 164,
+      "max_depth": 29,
+      "min_samples_split": 9,
+      "min_samples_leaf": 2,
+      "max_features": 0.1054,
+      "class_weight": null
+    }
+  },
+  "SA": {
+    "val_macro_f1": 0.9794,
+    "hist_test_macro_f1": 0.9765,
+    "total_seconds": 11.82,
+    "params": {
+      "n_estimators": 216,
+      "max_depth": 34,
+      "min_samples_split": 2,
+      "min_samples_leaf": 5,
+      "max_features": 0.1372,
+      "class_weight": null
+    }
+  }
+}

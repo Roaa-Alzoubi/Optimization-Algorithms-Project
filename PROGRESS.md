@@ -1,0 +1,85 @@
+# PROGRESS & HANDOVER: Optimization Algorithms Project (Fall 2026)
+**Team Members (M3 & M5):**
+- Abdalluh Majdi Al-Khasawneh (ID: 177406 | GitHub: `@3bllg`)
+- Mohammad Mosleh Freaht (ID: 179770)
+
+---
+
+## 1. Executive Summary & Deliverables Completed (تم إنجازه بالكامل)
+
+### Member 3 Tasks (Feature Selection & Fair HPO):
+- **T6 (Binary GA Feature Selection):**
+  - تم تنفيذ 128-bit Binary GA (`pop_size=24`, `generations=15`, uniform crossover `0.8`, bit-flip mutation `1/128`, elitism=2) مع fitness function بدقة: `Fitness = val_macro_F1 - 0.05 * (k / 128)`.
+  - **النتيجة:** تقليص عدد الميزات من **128 إلى 17 ميزة فقط** (نسبة تخفيض **86.72%**) مع الحفاظ على الأداء ورفعه من `0.9806` إلى `0.9850` (`val macro-F1`).
+  - **الملفات المنتجة:**
+    - `src/models/ga_feature_selection.py`
+    - `results/tables/ga_selected_features.json` (متوافق 100% مع `common.load_selected_features()`)
+    - `results/tables/T6_ga_fs_history.csv`
+    - `results/figures/fig_T6_ga_fs_convergence.png`
+
+- **T7 (Selected Features Dataset & Analysis):**
+  - تم بناء وحفظ مصفوفات الميزات المختارة مع التوزيع على الـ 16 sensors والـ feature types.
+  - **الملفات المنتجة:**
+    - `data/processed/selected_features_dataset.npz`
+    - `results/tables/T7_selected_features_list.csv`
+    - `results/tables/T7_sensor_breakdown.csv`
+    - `results/tables/T7_feature_selection_summary.csv`
+
+- **T13 (Fair HPO Comparison: GA vs PSO vs SA):**
+  - تم إجراء مقارنة عادلة وصارمة على نفس فضاء البحث (`hpo.py`) وميزانية موحدة (`BUDGET = 36` تقييم) عبر **3 seeds مختلفة** (`42, 123, 777`).
+  - **النتائج الإحصائية (Mean ± Std):**
+    - **PSO:** `val_macro_f1 = 0.9808 ± 0.0003` | `test_macro_f1 = 0.9756 ± 0.0029` | Search Time = `13.31s ± 1.70s` (الأعلى استقراراً).
+    - **GA:** `val_macro_f1 = 0.9802 ± 0.0012` | `test_macro_f1 = 0.9742 ± 0.0037` | Search Time = `8.56s ± 2.56s` (الأسرع زمناً).
+    - **SA:** `val_macro_f1 = 0.9784 ± 0.0028` | `test_macro_f1 = 0.9726 ± 0.0034` | Search Time = `10.25s ± 3.36s`.
+  - **الملفات المنتجة:**
+    - `src/models/hpo_comparison_t13.py`
+    - `results/tables/T13_hpo_fair_comparison_runs.csv`
+    - `results/tables/T13_hpo_fair_comparison_summary.csv`
+    - `results/tables/T13_hpo_best_models.json`
+    - `results/figures/fig_T13_hpo_convergence_stability.png`
+
+---
+
+### Member 5 Tasks (Emerging Class, Unified Evaluation & Benchmarking):
+- **Task 5 / S3 (Emerging Class Adaptation):**
+  - تم تنفيذ خطوتين للكشف والتحديث وفق المتطلبات:
+    1. كشف الكلاس غير المعروف (`unknown detection` عبر `1 - max_predicted_prob` ومعايرة العتبة على val): حقق AUROC مقداره `0.6548` على الـ test بالكامل، و `0.809` على `test_pure`.
+    2. إعادة التدريب والتحديث باستخدام أمثلة `adapt` (batches 4–6) وإعادة التقييم على `test`: ارتفع الـ Accuracy من `0.4458` إلى `0.6081`، وارتفع recall الكلاس الجديد من `0.0` إلى `0.4747`.
+  - **الملف المنتج:** `results/tables/M5_S3_emerging_evaluation.csv`.
+
+- **Task 11 & Unified Evaluation across all 4 scenarios:**
+  - تم تقييم النماذج الأربعة:
+    1. Baseline (All 128)
+    2. Optimized HPO (All 128)
+    3. GA-FS Baseline (17 features)
+    4. GA-FS + Optimized HPO (17 features)
+  - عبر جميع السيناريوهات (`S0_baseline`, `S2_px`, `S4_py`, `S3_emerging`, `S1_region_15/30/45`, `S1_random_15/30/45`) مع استخراج `per-class precision/recall`.
+  - **الملفات المنتجة:**
+    - `src/models/m5_unified_eval_v2.py`
+    - `results/tables/M5_unified_all_scenarios.csv`
+    - `results/tables/M5_per_class_precision_recall.csv`
+    - `results/figures/fig_M5_scenario_comparison.png`
+
+- **Task 18–20 & 22 Hooks (XAI Retrained & Optimized):**
+  - تم بناء الـ pipeline الجاهز بالكامل في `src/models/xai_pipeline_tasks18_22.py`. ينتظر فقط رفع Member 4 لملفات SHAP داخل `xai_datasets/` (أو يمكن تشغيله مباشرة عبر Flag `--generate-shap`).
+
+---
+
+## 2. جدول النتائج الشامل للسيناريوهات الأساسية (Macro-F1 Summary)
+
+| Scenario | Baseline (128) | Optimized HPO (128) | GA-FS (17 features) | GA-FS + Opt (17) |
+|---|:---:|:---:|:---:|:---:|
+| **S0 (Historical Baseline)** | 0.9846 | 0.9787 | 0.9773 | 0.9739 |
+| **S2 (Covariate Shift P(X))** | 0.4352 | **0.4454** | 0.3712 | 0.3754 |
+| **S4 (Label Shift P(Y))** | 0.9799 | 0.9719 | 0.9764 | 0.9748 |
+| **S3 (Emerging Class - Closed)** | 0.4095 | 0.4006 | 0.3399 | 0.3543 |
+| **S3 (Emerging Class - Adapt Updated)**| 0.5617 | **0.5675** | 0.4506 | 0.4576 |
+| **S1 (Concept Drift 30% - Old Model)**| 0.6951 | 0.6904 | 0.6874 | 0.6841 |
+| **S1 (Concept Drift 30% - Retrained)**| **0.9787** | 0.9751 | 0.9738 | 0.9754 |
+
+---
+
+## 3. الحالة الراهنة وشغل باقي الفريق
+1. **شغل Member 1 & 2:** مدموج مسبقاً على `main` ولم يتم لمسه نهائياً.
+2. **شغل Member 3 & 5 (أنتم):** منجز بالكامل ومختبر على فرع محلي `m3-m5-work` وجاهز للرفع (`push`) أو الدمج بدون أي تعارض.
+3. **شغل Member 4 (XAI/SHAP):** معلّق عليه Tasks 14–17. قمنا بتجهيز سكريبت M5 ليقرأ من `xai_datasets/` فور إنهائه.
