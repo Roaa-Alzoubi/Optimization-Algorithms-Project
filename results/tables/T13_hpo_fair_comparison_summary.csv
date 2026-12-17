@@ -1,0 +1,4 @@
+algorithm,val_macro_f1_mean,val_macro_f1_std,hist_test_accuracy_mean,hist_test_accuracy_std,hist_test_macro_f1_mean,hist_test_macro_f1_std,total_seconds_mean,total_seconds_std
+GA,0.9802,0.0012,0.9796,0.0049,0.9742,0.0037,8.56,2.5557
+PSO,0.9808,0.0003,0.9786,0.0031,0.9756,0.0029,13.3133,1.695
+SA,0.9784,0.0028,0.975,0.0032,0.9726,0.0034,10.2533,3.3564

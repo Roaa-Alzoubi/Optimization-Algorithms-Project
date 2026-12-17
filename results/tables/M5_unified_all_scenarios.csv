@@ -1,0 +1,65 @@
+scenario,model,accuracy,macro_precision,macro_recall,macro_f1,rare_recall,fit_seconds
+S0_baseline,Baseline (128),0.9878,0.9822,0.9875,0.9846,1.0,0.285
+S0_baseline,Optimized HPO (128),0.9817,0.9769,0.9812,0.9787,1.0,0.258
+S0_baseline,GA-FS Baseline (17),0.9863,0.9881,0.968,0.9773,0.875,0.238
+S0_baseline,GA-FS + Optimized (17),0.9878,0.9784,0.9698,0.9739,0.875,0.174
+S2_px,Baseline (128),0.5492,0.4608,0.4488,0.4352,0.0,0.275
+S2_px,Optimized HPO (128),0.5576,0.4628,0.4611,0.4454,0.0,0.246
+S2_px,GA-FS Baseline (17),0.4834,0.3965,0.3761,0.3712,0.0439,0.233
+S2_px,GA-FS + Optimized (17),0.502,0.3923,0.3846,0.3754,0.0263,0.187
+S4_py,Baseline (128),0.9847,0.9763,0.9843,0.9799,0.9833,0.265
+S4_py,Optimized HPO (128),0.982,0.97,0.9749,0.9719,0.9333,0.228
+S4_py,GA-FS Baseline (17),0.986,0.9832,0.9702,0.9764,0.9667,0.23
+S4_py,GA-FS + Optimized (17),0.9853,0.9848,0.9657,0.9748,0.9333,0.176
+S3_emerging,Baseline (128),0.4458,0.4235,0.4458,0.4095,0.0,0.272
+S3_emerging,Optimized HPO (128),0.4379,0.4191,0.4384,0.4006,0.0,0.232
+S3_emerging,GA-FS Baseline (17),0.3842,0.3439,0.385,0.3399,0.0,0.233
+S3_emerging,GA-FS + Optimized (17),0.3976,0.3544,0.3972,0.3543,0.0,0.174
+S1_region_15 (old_model),Baseline (128),0.8107,0.8589,0.7962,0.8155,0.5161,0.27
+S1_region_15 (retrained),Baseline (128),0.971,0.9662,0.9749,0.97,1.0,0.299
+S1_region_15 (old_model),Optimized HPO (128),0.8046,0.855,0.7898,0.8106,0.5161,0.251
+S1_region_15 (retrained),Optimized HPO (128),0.971,0.9698,0.9749,0.972,1.0,0.287
+S1_region_15 (old_model),GA-FS Baseline (17),0.8092,0.8647,0.7866,0.8067,0.4516,0.231
+S1_region_15 (retrained),GA-FS Baseline (17),0.9695,0.9767,0.9664,0.9713,0.9355,0.238
+S1_region_15 (old_model),GA-FS + Optimized (17),0.8046,0.8508,0.7836,0.8019,0.4516,0.182
+S1_region_15 (retrained),GA-FS + Optimized (17),0.9695,0.9757,0.9663,0.9707,0.9355,0.19
+S1_region_30 (old_model),Baseline (128),0.6809,0.7683,0.6936,0.6951,0.2667,0.27
+S1_region_30 (retrained),Baseline (128),0.9771,0.9789,0.9789,0.9787,1.0,0.3
+S1_region_30 (old_model),Optimized HPO (128),0.6748,0.7652,0.6869,0.6904,0.2667,0.251
+S1_region_30 (retrained),Optimized HPO (128),0.974,0.9754,0.9755,0.9751,1.0,0.263
+S1_region_30 (old_model),GA-FS Baseline (17),0.6794,0.7743,0.6891,0.6874,0.2333,0.231
+S1_region_30 (retrained),GA-FS Baseline (17),0.974,0.9748,0.9731,0.9738,0.9667,0.228
+S1_region_30 (old_model),GA-FS + Optimized (17),0.6748,0.7607,0.686,0.6841,0.2333,0.182
+S1_region_30 (retrained),GA-FS + Optimized (17),0.9771,0.9757,0.9753,0.9754,0.9667,0.18
+S1_region_45 (old_model),Baseline (128),0.5466,0.6538,0.5959,0.5707,0.1798,0.27
+S1_region_45 (retrained),Baseline (128),0.9725,0.9739,0.9694,0.9715,0.9775,0.304
+S1_region_45 (old_model),Optimized HPO (128),0.542,0.6525,0.5907,0.568,0.1798,0.251
+S1_region_45 (retrained),Optimized HPO (128),0.9679,0.9689,0.9643,0.9665,0.9775,0.268
+S1_region_45 (old_model),GA-FS Baseline (17),0.542,0.6583,0.5911,0.5622,0.1573,0.231
+S1_region_45 (retrained),GA-FS Baseline (17),0.9679,0.9678,0.9653,0.9664,0.9551,0.235
+S1_region_45 (old_model),GA-FS + Optimized (17),0.5374,0.6447,0.5878,0.5593,0.1573,0.182
+S1_region_45 (retrained),GA-FS + Optimized (17),0.971,0.9708,0.9674,0.969,0.9551,0.18
+S1_random_15 (old_model),Baseline (128),0.8382,0.803,0.7701,0.7831,0.4167,0.27
+S1_random_15 (retrained),Baseline (128),0.8351,0.7968,0.7671,0.7787,0.4167,0.38
+S1_random_15 (old_model),Optimized HPO (128),0.8321,0.7975,0.7638,0.7771,0.4167,0.251
+S1_random_15 (retrained),Optimized HPO (128),0.8321,0.7926,0.7654,0.7763,0.4167,0.347
+S1_random_15 (old_model),GA-FS Baseline (17),0.8382,0.809,0.7646,0.78,0.375,0.231
+S1_random_15 (retrained),GA-FS Baseline (17),0.829,0.7981,0.7625,0.7756,0.4167,0.251
+S1_random_15 (old_model),GA-FS + Optimized (17),0.8397,0.8033,0.7665,0.7796,0.375,0.182
+S1_random_15 (retrained),GA-FS + Optimized (17),0.8244,0.7935,0.758,0.7711,0.4167,0.195
+S1_random_30 (old_model),Baseline (128),0.6992,0.6931,0.6342,0.6492,0.3143,0.27
+S1_random_30 (retrained),Baseline (128),0.6641,0.6279,0.6019,0.6097,0.2857,0.448
+S1_random_30 (old_model),Optimized HPO (128),0.6977,0.6928,0.6332,0.6481,0.3143,0.251
+S1_random_30 (retrained),Optimized HPO (128),0.6824,0.646,0.6171,0.6256,0.2857,0.369
+S1_random_30 (old_model),GA-FS Baseline (17),0.6962,0.6887,0.6247,0.6383,0.2571,0.231
+S1_random_30 (retrained),GA-FS Baseline (17),0.6504,0.6016,0.5854,0.5899,0.2571,0.267
+S1_random_30 (old_model),GA-FS + Optimized (17),0.6931,0.6794,0.6226,0.6352,0.2571,0.182
+S1_random_30 (retrained),GA-FS + Optimized (17),0.6611,0.6151,0.5945,0.6004,0.2571,0.223
+S1_random_45 (old_model),Baseline (128),0.542,0.5504,0.508,0.498,0.1125,0.27
+S1_random_45 (retrained),Baseline (128),0.4855,0.4698,0.459,0.4525,0.1375,0.415
+S1_random_45 (old_model),Optimized HPO (128),0.5374,0.5459,0.5037,0.4933,0.1125,0.251
+S1_random_45 (retrained),Optimized HPO (128),0.5069,0.4994,0.4766,0.4688,0.125,0.366
+S1_random_45 (old_model),GA-FS Baseline (17),0.5435,0.5578,0.5092,0.4975,0.1,0.231
+S1_random_45 (retrained),GA-FS Baseline (17),0.455,0.4448,0.4286,0.4215,0.125,0.27
+S1_random_45 (old_model),GA-FS + Optimized (17),0.545,0.553,0.511,0.4991,0.1,0.182
+S1_random_45 (retrained),GA-FS + Optimized (17),0.4489,0.4376,0.422,0.4143,0.125,0.206
