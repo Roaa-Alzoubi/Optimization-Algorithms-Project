@@ -323,12 +323,9 @@ A standalone unified evaluation pipeline (`src/models/unified_evaluation.py`) be
 | P(X) Feature Shift | SA | 0.528214 | 0.405527 | 0.541781 | 22.5484 |
 | P(X) Feature Shift | GA | 0.590146 | 0.461352 | 0.598039 | 2.4117 |
 
-**Key Finding:** GA matched PSO's held-out test performance (`0.986245` accuracy, `0.979253` Macro F1) and significantly outperformed SA across all drift scenarios while cutting training time roughly in half compared to PSO and Baseline (`1.95s` vs. `3.91s` and `4.07s`). `test.csv`).
-2. Temporal drift scenario (`historical_batches_1_5.csv` vs. `future_batches_6_10.csv`).
-3. Feature distribution shift scenario (`px_shift_historical.csv` vs. `px_shift_future.csv`).
-
+**Key Finding:** GA matched PSO's held-out test performance (`0.986245` accuracy, `0.979253` Macro F1) and significantly outperformed SA across all drift scenarios while cutting training time roughly in half compared to PSO and Baseline (`1.95s` vs. `3.91s` and `4.07s`).
 
 ## 14. Updated Results (Data Version v2) for M3 & M5
 - **T6 Binary GA Feature Selection:** Reduced 128 features to 17 (86.7% reduction, val macro-F1 improved from 0.9806 to 0.9850).
 - **T13 Fair HPO:** Multi-seed evaluation (36 budget) comparing GA, PSO, SA on standard search space.
-- **M5 Emerging & Unified Evaluation:** Evaluated across all 4 scenarios with S3 two-stage detection and adaptation. Detailed artifacts in esults/tables/ and esults/figures/.
+- **M5 Emerging & Unified Evaluation:** Evaluated across all 4 scenarios with S3 two-stage detection and adaptation. Detailed artifacts in `results/tables/` and `results/figures/`.

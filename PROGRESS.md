@@ -42,9 +42,14 @@
 
 ### Member 5 Tasks (Emerging Class, Unified Evaluation & Benchmarking):
 - **Task 5 / S3 (Emerging Class Adaptation):**
-  - تم تنفيذ خطوتين للكشف والتحديث وفق المتطلبات:
-    1. كشف الكلاس غير المعروف (`unknown detection` عبر `1 - max_predicted_prob` ومعايرة العتبة على val): حقق AUROC مقداره `0.6548` على الـ test بالكامل، و `0.809` على `test_pure`.
-    2. إعادة التدريب والتحديث باستخدام أمثلة `adapt` (batches 4–6) وإعادة التقييم على `test`: ارتفع الـ Accuracy من `0.4458` إلى `0.6081`، وارتفع recall الكلاس الجديد من `0.0` إلى `0.4747`.
+  - تم تنفيذ خطوتين للكشف والتحديث وفق المتطلبات مع تتبع نتائج كل موديل بدقة:
+    1. **Unknown Detection (عتبة معايرة على val):**
+       - **Baseline (128):** حقق `unknown_auroc = 0.9812` على `test_pure` و `0.6548` على `test`.
+       - **Optimized HPO (128):** حقق `unknown_auroc = 0.9844` على `test_pure` و `0.6507` على `test`.
+       - **ملاحظة تفسيرية:** انخفاض الـ `Accuracy` في مرحلة `2_unknown_detector` على `test` (مثلاً من `0.4458` إلى `0.2357` لـ Baseline) يعود لـ `P(X)` drift الذي قلل ثقة النموذج، مما أدى لتصنيف `5,962 / 6,690` (`89.1%`) من العينات المعروفة كـ `unknown` (`false positives`).
+    2. **Adapt Updating (إعادة التدريب بإدخال أمثلة adapt):**
+       - **Baseline (128):** ارتفع الـ `Accuracy` على `test` من `0.4458` إلى `0.6026` و الـ `emerging_recall` من `0.0` إلى `0.4390`.
+       - **Optimized HPO (128):** ارتفع الـ `Accuracy` على `test` من `0.4379` إلى `0.6081` و الـ `emerging_recall` من `0.0` إلى `0.4747`.
   - **الملف المنتج:** `results/tables/M5_S3_emerging_evaluation.csv`.
 
 - **Task 11 & Unified Evaluation across all 4 scenarios:**
@@ -61,7 +66,7 @@
     - `results/figures/fig_M5_scenario_comparison.png`
 
 - **Task 18–20 & 22 Hooks (XAI Retrained & Optimized):**
-  - تم بناء الـ pipeline الجاهز بالكامل في `src/models/xai_pipeline_tasks18_22.py`. ينتظر فقط رفع Member 4 لملفات SHAP داخل `xai_datasets/` (أو يمكن تشغيله مباشرة عبر Flag `--generate-shap`).
+  - تم تحسين وتحديث `src/models/xai_pipeline_tasks18_22.py` ليدعم التدريب الصحيح للـ TreeExplainer لكل سيناريو مع الاحتفاظ بالقيم الموقّعة وتجهيز تقييم Task 22 بـ 4 صفوف ليعمل فور رفع M4 لملفات الـ SHAP.
 
 ---
 
