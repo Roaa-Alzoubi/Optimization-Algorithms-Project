@@ -1,6 +1,0 @@
-,old_acc,old_acc,old_macroF1,old_macroF1,retrained_acc,retrained_acc,retrained_macroF1,retrained_macroF1,retrained_toluene_recall,retrained_toluene_recall
-,mean,std,mean,std,mean,std,mean,std,mean,std
-p%,,,,,,,,,,
-15,0.839,0.002,0.798,0.008,0.828,0.006,0.784,0.015,0.467,0.042
-30,0.694,0.002,0.635,0.005,0.663,0.006,0.6,0.004,0.164,0.016
-45,0.542,0.004,0.487,0.013,0.491,0.018,0.442,0.018,0.127,0.019

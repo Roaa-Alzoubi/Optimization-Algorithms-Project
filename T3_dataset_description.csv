@@ -1,9 +1,0 @@
-Item,Value
-Domain,"Chemical sensing: 16 metal-oxide gas sensors, 6 gases, measured over 36 months"
-Records,"13,910"
-Features,"128 numeric = 16 sensors x 8 (dR, |dR|, EMA-increase a=0.001/0.01/0.1, EMA-decay a=0.001/0.01/0.1)"
-Feature groups,"ΔR (steady-state), normalized |ΔR|, 3 EMA-increase, 3 EMA-decay features per sensor"
-Target,"6 classes: 0=Ethanol, 1=Ethylene, 2=Ammonia, 3=Acetaldehyde, 4=Acetone, 5=Toluene"
-Temporal information,"10 batches ordered in time (months 1 → 36); no timestamp inside a batch, so batch id is the time axis"
-Missing values,none expected (checked below)
-Categorical features,none (target is label-encoded 1..6 -> 0..5)
