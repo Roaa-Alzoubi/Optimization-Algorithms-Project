@@ -1,0 +1,6 @@
+split,Ethanol,Ethylene,Ammonia,Acetaldehyde,Acetone,Toluene,total
+train,372,553,239,228,526,47,1965
+val,123,185,80,75,176,16,655
+hist_test,124,184,80,76,175,16,655
+adapt,606,657,142,105,681,467,2658
+test,1340,1347,1100,1452,1451,1287,7977

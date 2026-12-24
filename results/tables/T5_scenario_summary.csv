@@ -1,5 +1,5 @@
 scenario,what changes,how it was created,evidence
 S2_px,P(X),batches 7-10 sub-sampled to old class proportions,domain AUC=1.00; 100% features KS-shifted
-S4_py,P(Y),bootstrap resampling to new class proportions (Acetaldehyde 11.6%→4%),"χ² p=1.3e-296; JSD=0.106; per-class domain AUC=0.51 (control 0.53, S2 1.00) → P(X|Y) preserved"
+S4_py,P(Y),bootstrap resampling to new class proportions (Acetaldehyde 11.6%→4%),"χ² p=1.3e-296; JSD=0.106; per-class domain AUC=0.52 (control 0.53, S2 1.00) → P(X|Y) preserved"
 S1_region_p / S1_random_p,P(Y|X),"label permutation inside a feature-space region / random label flips (15,30,45%)",kNN label agreement of similar records falls from 0.98 to 0.67 (region 30%)
 S3_emerging,new class,"Toluene removed from train/val; appears in hist_test, adapt pool, batches 7-10",unknown-vs-seen AUROC (centroid distance)=0.81

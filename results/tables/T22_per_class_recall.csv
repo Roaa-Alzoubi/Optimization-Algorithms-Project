@@ -1,0 +1,7 @@
+scenario,model,Ethanol,Ethylene,Ammonia,Acetaldehyde,Acetone,Toluene
+S0_baseline,Baseline,0.9758,1.0,1.0,0.9605,0.9886,1.0
+S0_baseline,Optimized-PSO,0.9758,0.9946,1.0,0.9605,0.9829,1.0
+S2_px,Baseline,0.7097,0.611,0.543,0.2973,0.5316,0.0
+S2_px,Optimized-PSO,0.7406,0.6073,0.4914,0.2793,0.5074,0.0
+S4_py,Baseline,0.9793,1.0,1.0,1.0,0.9867,1.0
+S4_py,Optimized-PSO,0.9793,1.0,1.0,1.0,0.98,1.0

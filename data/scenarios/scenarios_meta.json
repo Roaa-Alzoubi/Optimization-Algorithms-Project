@@ -36,7 +36,7 @@
       4,
       5
     ],
-    "how": "bootstrap resampling of train (-> new train) and hist_test (-> new test) to NEW_PROP",
+    "how": "initial model trained on the old proportions; hist_test bootstrapped to NEW_PROP (test); train bootstrapped to NEW_PROP (adapt)",
     "new_proportions": {
       "Ethanol": 0.45,
       "Ethylene": 0.08,

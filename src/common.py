@@ -52,7 +52,7 @@ def get_scenario(name, project_dir=None, feature_idx=None):
     fnames = base['feature_names'] if feature_idx is None else [base['feature_names'][i] for i in feature_idx]
     out = {'name': name, 'meta': meta, 'feature_names': fnames, 'class_names': base['class_names'],
            'rare_class': meta.get('rare_class'), 'classes_seen': np.array(meta['classes_seen'])}
-    for part in ['train', 'val', 'test', 'test_pure', 'adapt']:
+    for part in ['train', 'val', 'test', 'test_pure', 'adapt', 'adapt_newclass']:
         k = f'{name}__{part}_idx'
         if k in sc.files:
             idx = sc[k]
