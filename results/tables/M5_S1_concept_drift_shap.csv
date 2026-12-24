@@ -1,0 +1,7 @@
+scenario,spearman_rho_vs_S0,p_value,top5_overlap_count,s1_top1_feature
+S1_region_15,0.8995,1e-06,5,shap_S01_EMAi_0.1
+S1_region_30,0.8922,1e-06,4,shap_S01_EMAi_0.1
+S1_region_45,0.8039,0.000101,4,shap_S01_EMAi_0.1
+S1_random_15,0.9779,0.0,5,shap_S01_EMAi_0.1
+S1_random_30,0.9534,0.0,5,shap_S01_EMAi_0.1
+S1_random_45,0.9485,0.0,5,shap_S01_EMAi_0.1

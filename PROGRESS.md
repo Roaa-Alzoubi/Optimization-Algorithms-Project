@@ -65,8 +65,14 @@
     - `results/tables/M5_per_class_precision_recall.csv`
     - `results/figures/fig_M5_scenario_comparison.png`
 
-- **Task 18–20 & 22 Hooks (XAI Retrained & Optimized):**
-  - تم تحسين وتحديث `src/models/xai_pipeline_tasks18_22.py` ليدعم التدريب الصحيح للـ TreeExplainer لكل سيناريو مع الاحتفاظ بالقيم الموقّعة وتجهيز تقييم Task 22 بـ 4 صفوف ليعمل فور رفع M4 لملفات الـ SHAP.
+- **Task 18–24 (XAI Retrained, Optimized, Concept Drift SHAP & Final Report):**
+  - تم تشغيل `src/models/xai_pipeline_tasks18_22.py --clean-s1-s3` بنجاح (باستخدام بيانات M4 لـ `S0, S2, S4` وتوليد SHAP نظيف بدون leakage لـ `S1_*` و `S3_emerging` في `xai_datasets/m5_clean_shap/`).
+  - **الملفات المنتجة:**
+    - `results/tables/T22_xai_models_evaluation.csv` & `results/tables/T22_xai_per_class.csv`
+    - `results/tables/T22_xai_S3_emerging.csv` (تقييم مرحلتين على XAI)
+    - `results/tables/T22_full_4models.csv` (الجدول الكامل بـ 4 صفوف: Baseline, Optimized, XAI-retrained, XAI-optimized)
+    - `results/tables/M5_S1_concept_drift_shap.csv` (تحليل Spearman rank correlation قبل/بعد قلب الـ labels: انخفاض من `0.8995` إلى `0.8039` في `S1_region`)
+    - `reports/final_report_m3_m5.md` (تغطية Tasks 21, 23, 24 كاملة بالأرقام الفعلية).
 
 ---
 

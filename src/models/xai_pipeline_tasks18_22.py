@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 import numpy as np
 import pandas as pd
+from scipy.stats import spearmanr
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import roc_auc_score
 
@@ -14,6 +15,7 @@ import common  # noqa: E402
 import hpo     # noqa: E402
 
 SEED = 42
+DROP_META_COLS = ["target_label", "record_id", "predicted_label"]
 
 
 def get_optimized_rf_params(Xtr, ytr, Xva, yva, feature_idx=None, budget=36):
@@ -27,49 +29,59 @@ def get_optimized_rf_params(Xtr, ytr, Xva, yva, feature_idx=None, budget=36):
     return hpo.decode_rf(bx)
 
 
-def _flatten_signed_shap(sv, classes, feature_names):
-    """Preserve signed per-class SHAP values without using y_test (zero leakage)."""
+def _signed_shap_for_predicted_class(sv, clf, X, feature_names):
+    """Extract signed SHAP values for the model's own predicted class (zero y_test leakage)."""
+    preds = clf.predict(X)
+    class_to_idx = {int(c): i for i, c in enumerate(clf.classes_)}
+    pred_idx = np.array([class_to_idx[int(p)] for p in preds])
+
     if isinstance(sv, list):
-        # List of C arrays each (N, D) -> stack to (N, D, C)
-        arr = np.stack(sv, axis=-1)
+        arr = np.stack(sv, axis=-1)  # (N, D, C)
     elif isinstance(sv, np.ndarray) and sv.ndim == 3:
         arr = sv
     else:
         arr = np.asarray(sv)[:, :, None]
 
-    n_samples, n_feats, n_classes = arr.shape
-    cols = [f"shap_{fn}_c{int(cls)}" for cls in classes[:n_classes] for fn in feature_names]
-    # Transpose (N, D, C) -> (N, C, D) -> (N, C * D) to match [c0_f0..c0_fD, c1_f0..]
-    flat = np.transpose(arr, (0, 2, 1)).reshape(n_samples, n_classes * n_feats)
-    return pd.DataFrame(flat, columns=cols)
+    out = arr[np.arange(len(X)), :, pred_idx]  # (N, D)
+    cols = [f"shap_{fn}" for fn in feature_names]
+    return pd.DataFrame(out, columns=cols)
 
 
-def generate_shap_datasets(feature_idx=None, n_sample=None):
+def generate_shap_datasets(feature_idx=None, n_sample=None, clean_s1_s3_only=False):
     import shap
 
     s0 = common.get_scenario("S0_baseline", ROOT, feature_idx=feature_idx)
-    opt_params = get_optimized_rf_params(s0["X_train"], s0["y_train"], s0["X_val"], s0["y_val"], feature_idx=feature_idx)
+    opt_params = get_optimized_rf_params(
+        s0["X_train"], s0["y_train"], s0["X_val"], s0["y_val"], feature_idx=feature_idx
+    )
 
     t0 = time.time()
     clf_s0 = RandomForestClassifier(**opt_params, random_state=SEED, n_jobs=-1).fit(s0["X_train"], s0["y_train"])
     exp_s0 = shap.TreeExplainer(clf_s0)
     print(f"Fitted S0 Optimized RF in {round(time.time() - t0, 2)}s | params={opt_params}")
 
-    xai_dir = ROOT / "xai_datasets"
-    xai_dir.mkdir(parents=True, exist_ok=True)
+    out_dir = ROOT / "xai_datasets/m5_clean_shap" if clean_s1_s3_only else ROOT / "xai_datasets"
+    out_dir.mkdir(parents=True, exist_ok=True)
     scenarios = common.list_scenarios(ROOT)
 
-    for sc_name in scenarios:
-        sc = common.get_scenario(sc_name, ROOT, feature_idx=feature_idx)
+    # Baseline S0 mean |SHAP| on test for Concept Drift Spearman comparison
+    sv_s0_test = exp_s0.shap_values(s0["X_test"])
+    s0_df_test = _signed_shap_for_predicted_class(sv_s0_test, clf_s0, s0["X_test"], s0["feature_names"])
+    s0_imp = s0_df_test.abs().mean(axis=0).values
+    s0_top5 = set(s0_df_test.abs().mean(axis=0).nlargest(5).index)
+    drift_rows = []
 
-        # S1_ (concept drift) and S3_ (emerging class) get their own scenario-trained model & explainer
+    for sc_name in scenarios:
+        if clean_s1_s3_only and not (sc_name.startswith("S1_") or sc_name in ("S0_baseline", "S3_emerging")):
+            continue
+
+        sc = common.get_scenario(sc_name, ROOT, feature_idx=feature_idx)
         if sc_name.startswith("S1_") or sc_name == "S3_emerging":
             clf_sc = RandomForestClassifier(**opt_params, random_state=SEED, n_jobs=-1).fit(sc["X_train"], sc["y_train"])
             exp_sc = shap.TreeExplainer(clf_sc)
-            classes_sc = clf_sc.classes_
         else:
+            clf_sc = clf_s0
             exp_sc = exp_s0
-            classes_sc = clf_s0.classes_
 
         parts = ["train", "val", "test"]
         if sc_name == "S3_emerging":
@@ -79,30 +91,68 @@ def generate_shap_datasets(feature_idx=None, n_sample=None):
             k_x = f"X_{part}"
             if k_x not in sc:
                 continue
-            X = sc[k_x]
-            y = sc[f"y_{part}"]
+            X, y = sc[k_x], sc[f"y_{part}"]
             if n_sample is not None and len(X) > n_sample:
                 idx = np.random.default_rng(SEED).choice(len(X), size=n_sample, replace=False)
                 X, y = X[idx], y[idx]
 
             sv = exp_sc.shap_values(X)
-            df = _flatten_signed_shap(sv, classes_sc, sc["feature_names"])
+            df = _signed_shap_for_predicted_class(sv, clf_sc, X, sc["feature_names"])
             df["target_label"] = y
             fname = f"{sc_name}_{part}_shap.csv"
-            df.to_csv(xai_dir / fname, index=False)
-            print(f"Saved {fname} (shape {df.shape})")
+            df.to_csv(out_dir / fname, index=False)
+
+            if sc_name.startswith("S1_") and part == "test":
+                sc_imp = df.drop(columns=["target_label"]).abs().mean(axis=0).values
+                rho, pval = spearmanr(s0_imp, sc_imp)
+                sc_top5 = set(df.drop(columns=["target_label"]).abs().mean(axis=0).nlargest(5).index)
+                drift_rows.append({
+                    "scenario": sc_name,
+                    "spearman_rho_vs_S0": round(float(rho), 4),
+                    "p_value": round(float(pval), 6),
+                    "top5_overlap_count": len(s0_top5 & sc_top5),
+                    "s1_top1_feature": df.drop(columns=["target_label"]).abs().mean(axis=0).idxmax(),
+                })
+        print(f"Generated SHAP for {sc_name}")
+
+    if drift_rows:
+        tab_dir = ROOT / "results/tables"
+        pd.DataFrame(drift_rows).to_csv(tab_dir / "M5_S1_concept_drift_shap.csv", index=False)
+        print("Saved M5_S1_concept_drift_shap.csv")
 
 
 def _load_xy(csv_path):
     df = pd.read_csv(csv_path)
-    return df.drop(columns=["target_label"]).values, df["target_label"].values
+    drop_cols = [c for c in DROP_META_COLS if c in df.columns]
+    X = df.drop(columns=drop_cols).values
+    y = df["target_label"].values
+    return X, y
 
 
-def _eval_s3_xai(xai_dir, opt_params):
-    s3_tr = xai_dir / "S3_emerging_train_shap.csv"
-    s3_va = xai_dir / "S3_emerging_val_shap.csv"
-    s3_ad = xai_dir / "S3_emerging_adapt_shap.csv"
-    if not (s3_tr.exists() and s3_va.exists()):
+def _resolve_shap_path(sc_name, part, xai_dir):
+    clean_dir = xai_dir / "m5_clean_shap"
+    signed_pso = xai_dir / "signed_PSO"
+    candidates = []
+    # Prefer leak-free M5 clean SHAP for S1_ and S3_emerging
+    if sc_name.startswith("S1_") or sc_name == "S3_emerging":
+        candidates.append(clean_dir / f"{sc_name}_{part}_shap.csv")
+    # For S0, S2, S4 prefer M4's signed_PSO first, then clean_dir, then root xai_datasets
+    candidates.extend([
+        signed_pso / f"{sc_name}_{part}_shap_signed.csv",
+        clean_dir / f"{sc_name}_{part}_shap.csv",
+        xai_dir / f"{sc_name}_{part}_shap.csv",
+    ])
+    for p in candidates:
+        if p.exists():
+            return p
+    return None
+
+
+def _eval_s3_xai(xai_dir):
+    s3_tr = _resolve_shap_path("S3_emerging", "train", xai_dir)
+    s3_va = _resolve_shap_path("S3_emerging", "val", xai_dir)
+    s3_ad = _resolve_shap_path("S3_emerging", "adapt", xai_dir)
+    if s3_tr is None or s3_va is None:
         return pd.DataFrame()
 
     Xtr, ytr = _load_xy(s3_tr)
@@ -119,8 +169,8 @@ def _eval_s3_xai(xai_dir, opt_params):
         thresh = float(np.percentile(val_max_p, 5))
 
         for split_name in ["test_pure", "test"]:
-            p = xai_dir / f"S3_emerging_{split_name}_shap.csv"
-            if not p.exists():
+            p = _resolve_shap_path("S3_emerging", split_name, xai_dir)
+            if p is None:
                 continue
             Xte, yte = _load_xy(p)
             probs = clf_closed.predict_proba(Xte)
@@ -147,14 +197,14 @@ def _eval_s3_xai(xai_dir, opt_params):
                 "known_fp_rate": round(known_fp, 4), "best_params": json.dumps(params),
             })
 
-        if s3_ad.exists():
+        if s3_ad is not None:
             Xad, yad = _load_xy(s3_ad)
             clf_upd = RandomForestClassifier(**params, random_state=SEED, n_jobs=-1).fit(
                 np.vstack([Xtr, Xad]), np.concatenate([ytr, yad])
             )
             for split_name in ["test_pure", "test"]:
-                p = xai_dir / f"S3_emerging_{split_name}_shap.csv"
-                if not p.exists():
+                p = _resolve_shap_path("S3_emerging", split_name, xai_dir)
+                if p is None:
                     continue
                 Xte, yte = _load_xy(p)
                 sc_a, _ = common.evaluate_predictions(yte, clf_upd.predict(Xte), rare_class=5)
@@ -200,10 +250,10 @@ def _build_t22_full_table(xai_df, tab_dir):
 
 def run_xai_pipeline(xai_dir=None):
     xai_dir = ROOT / "xai_datasets" if xai_dir is None else Path(xai_dir)
-    tr_file = xai_dir / "S0_baseline_train_shap.csv"
-    va_file = xai_dir / "S0_baseline_val_shap.csv"
-    if not tr_file.exists():
-        print(f"Notice: {tr_file} not found. Member 4 has not generated SHAP datasets yet.")
+    tr_file = _resolve_shap_path("S0_baseline", "train", xai_dir)
+    va_file = _resolve_shap_path("S0_baseline", "val", xai_dir)
+    if tr_file is None or va_file is None:
+        print(f"Notice: S0_baseline SHAP datasets not found in {xai_dir}.")
         print("To generate them, run: python src/models/xai_pipeline_tasks18_22.py --generate-shap")
         return
 
@@ -224,30 +274,28 @@ def run_xai_pipeline(xai_dir=None):
     scenarios = common.list_scenarios(ROOT)
 
     for sc_name in scenarios:
-        te_file = xai_dir / f"{sc_name}_test_shap.csv"
-        if not te_file.exists():
+        te_file = _resolve_shap_path(sc_name, "test", xai_dir)
+        if te_file is None:
             continue
         sc_meta = common.get_scenario(sc_name, ROOT)
         rare_cls = sc_meta["rare_class"]
         Xte, yte = _load_xy(te_file)
 
-        # For S1_, evaluate both S0-trained (old_model) and S1-retrained if S1 train SHAP exists
         eval_pairs = []
         if sc_name.startswith("S1_"):
             for name, clf, params in [("XAI-based retrained", clf_ret, {"n_estimators": 200}),
                                       ("XAI-based optimized", clf_opt, opt_params)]:
                 eval_pairs.append((f"{sc_name} (old_model)", name, clf, params))
-            s1_tr = xai_dir / f"{sc_name}_train_shap.csv"
-            if s1_tr.exists():
+            s1_tr = _resolve_shap_path(sc_name, "train", xai_dir)
+            if s1_tr is not None:
                 X1tr, y1tr = _load_xy(s1_tr)
                 c1_ret = RandomForestClassifier(200, random_state=SEED, n_jobs=-1).fit(X1tr, y1tr)
                 c1_opt = RandomForestClassifier(**opt_params, random_state=SEED, n_jobs=-1).fit(X1tr, y1tr)
                 eval_pairs.append((f"{sc_name} (retrained)", "XAI-based retrained", c1_ret, {"n_estimators": 200}))
                 eval_pairs.append((f"{sc_name} (retrained)", "XAI-based optimized", c1_opt, opt_params))
         elif sc_name == "S3_emerging":
-            # Handled in dedicated 2-stage S3 evaluator, plus closed-set summary from S3 train SHAP
-            s3_tr = xai_dir / "S3_emerging_train_shap.csv"
-            if s3_tr.exists():
+            s3_tr = _resolve_shap_path("S3_emerging", "train", xai_dir)
+            if s3_tr is not None:
                 X3tr, y3tr = _load_xy(s3_tr)
                 c3_ret = RandomForestClassifier(200, random_state=SEED, n_jobs=-1).fit(X3tr, y3tr)
                 c3_opt = RandomForestClassifier(**opt_params, random_state=SEED, n_jobs=-1).fit(X3tr, y3tr)
@@ -276,7 +324,7 @@ def run_xai_pipeline(xai_dir=None):
     if per_class_list:
         pd.concat(per_class_list, ignore_index=True).to_csv(tab_dir / "T22_xai_per_class.csv", index=False)
 
-    s3_df = _eval_s3_xai(xai_dir, opt_params)
+    s3_df = _eval_s3_xai(xai_dir)
     if not s3_df.empty:
         s3_df.to_csv(tab_dir / "T22_xai_S3_emerging.csv", index=False)
 
@@ -287,9 +335,14 @@ def run_xai_pipeline(xai_dir=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--generate-shap", action="store_true", help="Generate SHAP datasets via TreeExplainer")
+    parser.add_argument("--clean-s1-s3", action="store_true", help="Generate leak-free S1 and S3 SHAP into m5_clean_shap/")
     parser.add_argument("--sample", type=int, default=None, help="Optional sample limit per split for speed")
     args = parser.parse_args()
 
-    if args.generate_shap:
-        generate_shap_datasets(feature_idx=common.load_selected_features(ROOT), n_sample=args.sample)
+    if args.generate_shap or args.clean_s1_s3:
+        generate_shap_datasets(
+            feature_idx=common.load_selected_features(ROOT),
+            n_sample=args.sample,
+            clean_s1_s3_only=args.clean_s1_s3,
+        )
     run_xai_pipeline()
