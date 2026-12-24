@@ -1,0 +1,145 @@
+{
+  "S0_baseline": {
+    "description": "No shift: historical test split from the same batches 1-3",
+    "rare_class": 5,
+    "classes_seen": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "how": "stratified random split of batches 1-3"
+  },
+  "S2_px": {
+    "description": "Covariate shift: batches 7-10 sub-sampled to the historical class proportions",
+    "rare_class": 5,
+    "classes_seen": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "how": "stratified sub-sample of 4785 records from batches 7-10 (no replacement), proportions matched to train"
+  },
+  "S4_py": {
+    "description": "Label shift: class proportions changed, P(X|Y) unchanged",
+    "rare_class": 3,
+    "classes_seen": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "how": "initial model trained on the old proportions; hist_test bootstrapped to NEW_PROP (test); train bootstrapped to NEW_PROP (adapt)",
+    "new_proportions": {
+      "Ethanol": 0.45,
+      "Ethylene": 0.08,
+      "Ammonia": 0.3,
+      "Acetaldehyde": 0.04,
+      "Acetone": 0.1,
+      "Toluene": 0.03
+    }
+  },
+  "S3_emerging": {
+    "description": "Emerging class: Toluene removed from initial training/validation",
+    "rare_class": 5,
+    "classes_seen": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "how": "drop class 5 from train/val; it appears in hist_test (pure), adapt pool and final test batches 7-10"
+  },
+  "S1_region_15": {
+    "description": "Concept drift (region flip, 15%): same X, changed labels",
+    "rare_class": 5,
+    "classes_seen": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "how": "region label change of 15% of records in train/val/hist_test; X unchanged",
+    "threshold_fit_split": "train_only"
+  },
+  "S1_region_30": {
+    "description": "Concept drift (region flip, 30%): same X, changed labels",
+    "rare_class": 5,
+    "classes_seen": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "how": "region label change of 30% of records in train/val/hist_test; X unchanged",
+    "threshold_fit_split": "train_only"
+  },
+  "S1_region_45": {
+    "description": "Concept drift (region flip, 45%): same X, changed labels",
+    "rare_class": 5,
+    "classes_seen": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "how": "region label change of 45% of records in train/val/hist_test; X unchanged",
+    "threshold_fit_split": "train_only"
+  },
+  "S1_random_15": {
+    "description": "Concept drift (random flip, 15%): same X, changed labels",
+    "rare_class": 5,
+    "classes_seen": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "how": "random label change of 15% of records in train/val/hist_test; X unchanged",
+    "threshold_fit_split": "not_applicable"
+  },
+  "S1_random_30": {
+    "description": "Concept drift (random flip, 30%): same X, changed labels",
+    "rare_class": 5,
+    "classes_seen": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "how": "random label change of 30% of records in train/val/hist_test; X unchanged",
+    "threshold_fit_split": "not_applicable"
+  },
+  "S1_random_45": {
+    "description": "Concept drift (random flip, 45%): same X, changed labels",
+    "rare_class": 5,
+    "classes_seen": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "how": "random label change of 45% of records in train/val/hist_test; X unchanged",
+    "threshold_fit_split": "not_applicable"
+  }
+}

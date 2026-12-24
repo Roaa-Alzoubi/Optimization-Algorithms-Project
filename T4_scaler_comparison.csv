@@ -1,0 +1,3 @@
+scaler,val_macro_F1,val_accuracy,max |value| after scaling (val),fraction |value|>5 (val)
+StandardScaler,0.9859,0.9908,147.0926,0.0009
+RobustScaler,0.9805,0.9847,242.3313,0.001
