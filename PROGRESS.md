@@ -48,8 +48,8 @@
        - **Optimized HPO (128):** حقق `unknown_auroc = 0.9844` على `test_pure` و `0.6507` على `test`.
        - **ملاحظة تفسيرية:** انخفاض الـ `Accuracy` في مرحلة `2_unknown_detector` على `test` (مثلاً من `0.4458` إلى `0.2357` لـ Baseline) يعود لـ `P(X)` drift الذي قلل ثقة النموذج، مما أدى لتصنيف `5,962 / 6,690` (`89.1%`) من العينات المعروفة كـ `unknown` (`false positives`).
     2. **Adapt Updating (إعادة التدريب بإدخال أمثلة adapt):**
-       - **Baseline (128):** ارتفع الـ `Accuracy` على `test` من `0.4458` إلى `0.6026` و الـ `emerging_recall` من `0.0` إلى `0.4390`.
-       - **Optimized HPO (128):** ارتفع الـ `Accuracy` على `test` من `0.4379` إلى `0.6081` و الـ `emerging_recall` من `0.0` إلى `0.4747`.
+       - **عزل الصنف الجديد (`adapt_newclass`):** ارتفع الـ `Accuracy` على `test` إلى `0.5147` (Baseline) و `0.5181` (Optimized)، وارتفع `emerging_recall` من `0.0` إلى `0.5649` و `0.5253`.
+       - **التحديث الكامل (`adapt` batches 4–6):** ارتفع الـ `Accuracy` على `test` إلى `0.6026` و `0.6081`، و `emerging_recall` إلى `0.4390` و `0.4747` (يعكس الجمع بين تعلم الصنف الجديد والتأقلم مع drift).
   - **الملف المنتج:** `results/tables/M5_S3_emerging_evaluation.csv`.
 
 - **Task 11 & Unified Evaluation across all 4 scenarios:**

@@ -61,7 +61,22 @@ def eval_s3_emerging(feature_idx, model_label, rf_params):
             "threshold": round(thresh, 4),
         })
 
-    # Stage 3: Adapt-updated model (train + adapt, includes Toluene)
+    # Stage 3: Pure emerging-class adaptation (train + adapt_newclass, isolates new class from drift)
+    if "X_adapt_newclass" in s3:
+        X_nc = np.vstack([Xtr, s3["X_adapt_newclass"]])
+        y_nc = np.concatenate([ytr, s3["y_adapt_newclass"]])
+        clf_nc = RandomForestClassifier(**rf_params, random_state=SEED, n_jobs=-1).fit(X_nc, y_nc)
+        for split_name in ["test_pure", "test"]:
+            Xte, yte = s3[f"X_{split_name}"], s3[f"y_{split_name}"]
+            sum_nc, _ = common.evaluate_predictions(yte, clf_nc.predict(Xte), rare_class=5)
+            rows.append({
+                "model": model_label, "stage": "3_adapt_newclass_only", "eval_split": split_name,
+                "accuracy": round(sum_nc["accuracy"], 4), "macro_f1": round(sum_nc["macro_f1"], 4),
+                "emerging_recall": round(sum_nc["rare_recall"], 4), "unknown_auroc": float("nan"),
+                "threshold": float("nan"),
+            })
+
+    # Stage 4: Full adapt-updated model (train + adapt batches 4-6, includes Toluene + drift)
     X_upd = np.vstack([Xtr, Xad])
     y_upd = np.concatenate([ytr, yad])
     clf_upd = RandomForestClassifier(**rf_params, random_state=SEED, n_jobs=-1).fit(X_upd, y_upd)
@@ -71,7 +86,7 @@ def eval_s3_emerging(feature_idx, model_label, rf_params):
         preds_upd = clf_upd.predict(Xte)
         sum_a, _ = common.evaluate_predictions(yte, preds_upd, rare_class=5)
         rows.append({
-            "model": model_label, "stage": "3_adapt_updated", "eval_split": split_name,
+            "model": model_label, "stage": "4_adapt_full", "eval_split": split_name,
             "accuracy": round(sum_a["accuracy"], 4), "macro_f1": round(sum_a["macro_f1"], 4),
             "emerging_recall": round(sum_a["rare_recall"], 4), "unknown_auroc": float("nan"),
             "threshold": float("nan"),

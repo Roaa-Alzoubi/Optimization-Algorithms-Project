@@ -72,7 +72,7 @@ def generate_shap_datasets(feature_idx=None, n_sample=None, clean_s1_s3_only=Fal
     drift_rows = []
 
     for sc_name in scenarios:
-        if clean_s1_s3_only and not (sc_name.startswith("S1_") or sc_name in ("S0_baseline", "S3_emerging")):
+        if clean_s1_s3_only and not (sc_name.startswith("S1_") or sc_name in ("S0_baseline", "S2_px", "S3_emerging", "S4_py")):
             continue
 
         sc = common.get_scenario(sc_name, ROOT, feature_idx=feature_idx)
@@ -85,7 +85,7 @@ def generate_shap_datasets(feature_idx=None, n_sample=None, clean_s1_s3_only=Fal
 
         parts = ["train", "val", "test"]
         if sc_name == "S3_emerging":
-            parts.extend(["adapt", "test_pure"])
+            parts.extend(["adapt", "adapt_newclass", "test_pure"])
 
         for part in parts:
             k_x = f"X_{part}"
@@ -132,16 +132,11 @@ def _load_xy(csv_path):
 def _resolve_shap_path(sc_name, part, xai_dir):
     clean_dir = xai_dir / "m5_clean_shap"
     signed_pso = xai_dir / "signed_PSO"
-    candidates = []
-    # Prefer leak-free M5 clean SHAP for S1_ and S3_emerging
-    if sc_name.startswith("S1_") or sc_name == "S3_emerging":
-        candidates.append(clean_dir / f"{sc_name}_{part}_shap.csv")
-    # For S0, S2, S4 prefer M4's signed_PSO first, then clean_dir, then root xai_datasets
-    candidates.extend([
-        signed_pso / f"{sc_name}_{part}_shap_signed.csv",
+    candidates = [
         clean_dir / f"{sc_name}_{part}_shap.csv",
+        signed_pso / f"{sc_name}_{part}_shap_signed.csv",
         xai_dir / f"{sc_name}_{part}_shap.csv",
-    ])
+    ]
     for p in candidates:
         if p.exists():
             return p
@@ -197,6 +192,25 @@ def _eval_s3_xai(xai_dir):
                 "known_fp_rate": round(known_fp, 4), "best_params": json.dumps(params),
             })
 
+        s3_nc = _resolve_shap_path("S3_emerging", "adapt_newclass", xai_dir)
+        if s3_nc is not None:
+            Xnc, ync = _load_xy(s3_nc)
+            clf_nc = RandomForestClassifier(**params, random_state=SEED, n_jobs=-1).fit(
+                np.vstack([Xtr, Xnc]), np.concatenate([ytr, ync])
+            )
+            for split_name in ["test_pure", "test"]:
+                p = _resolve_shap_path("S3_emerging", split_name, xai_dir)
+                if p is None:
+                    continue
+                Xte, yte = _load_xy(p)
+                sc_nc, _ = common.evaluate_predictions(yte, clf_nc.predict(Xte), rare_class=5)
+                rows.append({
+                    "model": m_label, "stage": "3_adapt_newclass_only", "eval_split": split_name,
+                    "accuracy": round(sc_nc["accuracy"], 4), "macro_f1": round(sc_nc["macro_f1"], 4),
+                    "emerging_recall": round(sc_nc["rare_recall"], 4), "unknown_auroc": float("nan"),
+                    "known_fp_rate": float("nan"), "best_params": json.dumps(params),
+                })
+
         if s3_ad is not None:
             Xad, yad = _load_xy(s3_ad)
             clf_upd = RandomForestClassifier(**params, random_state=SEED, n_jobs=-1).fit(
@@ -209,7 +223,7 @@ def _eval_s3_xai(xai_dir):
                 Xte, yte = _load_xy(p)
                 sc_a, _ = common.evaluate_predictions(yte, clf_upd.predict(Xte), rare_class=5)
                 rows.append({
-                    "model": m_label, "stage": "3_adapt_updated", "eval_split": split_name,
+                    "model": m_label, "stage": "4_adapt_full", "eval_split": split_name,
                     "accuracy": round(sc_a["accuracy"], 4), "macro_f1": round(sc_a["macro_f1"], 4),
                     "emerging_recall": round(sc_a["rare_recall"], 4), "unknown_auroc": float("nan"),
                     "known_fp_rate": float("nan"), "best_params": json.dumps(params),

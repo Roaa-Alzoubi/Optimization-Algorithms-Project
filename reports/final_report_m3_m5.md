@@ -10,12 +10,12 @@ Full per-scenario and per-class results are stored in `results/tables/T22_full_4
 
 | Scenario | Baseline (128) | Optimized PSO (128) | XAI-Based Retrained | XAI-Based Optimized |
 |---|---:|---:|---:|---:|
-| **S0_baseline** (Acc / F1) | 0.9863 / 0.9846 | 0.9817 / 0.9787 | 0.9802 / 0.9778 | 0.9725 / 0.9662 |
-| **S2_px** (Covariate Shift) | 0.5492 / 0.4352 | **0.5576 / 0.4454** | 0.4903 / 0.3801 | 0.4677 / 0.3876 |
-| **S4_py** (Label Shift) | **0.9847 / 0.9799** | 0.9820 / 0.9719 | 0.9807 / 0.9710 | 0.9707 / 0.9491 |
-| **S3_emerging** (Closed-set) | **0.4458 / 0.4095** | 0.4379 / 0.4006 | 0.3722 / 0.3107 | 0.3801 / 0.3195 |
-| **S1_region_30** (Old Model) | **0.6809 / 0.6951** | 0.6748 / 0.6904 | 0.3695 / 0.3191 | 0.4626 / 0.4134 |
-| **S1_region_30** (Retrained) | **0.9771 / 0.9787** | 0.9740 / 0.9751 | 0.9618 / 0.9616 | 0.9588 / 0.9578 |
+| **S0_baseline** (Acc / F1) | 0.9863 / 0.9846 | 0.9817 / 0.9787 | 0.9802 / 0.9671 | 0.9786 / 0.9693 |
+| **S2_px** (Covariate Shift) | 0.5492 / 0.4352 | **0.5576 / 0.4454** | 0.5208 / 0.3621 | 0.4644 / 0.3403 |
+| **S4_py** (Label Shift) | **0.9893 / 0.9876** | 0.9887 / 0.9869 | 0.9847 / 0.9656 | 0.9840 / 0.9651 |
+| **S3_emerging** (Closed-set) | **0.4458 / 0.4095** | 0.4379 / 0.4006 | 0.3722 / 0.3107 | 0.3707 / 0.3165 |
+| **S1_region_30** (Old Model) | 0.6809 / **0.6951** | 0.6748 / 0.6904 | 0.6229 / 0.6009 | **0.6931** / 0.6411 |
+| **S1_region_30** (Retrained) | **0.9771 / 0.9787** | 0.9740 / 0.9751 | 0.9618 / 0.9616 | 0.9603 / 0.9624 |
 
 ---
 
@@ -44,7 +44,9 @@ Full per-scenario and per-class results are stored in `results/tables/T22_full_4
    - Under `S2_px`, PSO-tuned RF slightly outperformed default RF (`0.4454` vs `0.4352`), whereas on `S0` and `S4` default RF-200 was already near-optimal.
 3. **Emerging Class (`S3`) Detection & Adaptation Trade-offs (`results/tables/M5_S3_emerging_evaluation.csv`):**
    - **Unknown Detector (`1 - max_proba`):** Achieves `0.9812 / 0.9844` AUROC on `test_pure` (`batches 1–3`, no drift), but drops to `0.6548 / 0.6507` AUROC on `test` (`batches 7–10`) because `P(X)` drift lowers model confidence across known classes (`89.1%` of known samples flagged as unknown at the `val` threshold, making `recall = 1.0` misleading in isolation).
-   - **Adapt Updating (`batches 4–6`):** Improves `test` Accuracy (`0.4458 -> 0.6026` Baseline; `0.4379 -> 0.6081` Optimized) and emerging recall (`0.0 -> 0.4390 / 0.4747`), though `batches 4–6` include all 6 classes so gains reflect combined new-class learning and drift adaptation.
+   - **Adapt Updating (`adapt_newclass` vs `adapt` batches 4–6):**
+     - `3_adapt_newclass_only` (Toluene only, isolating new-class learning from drift): improves `test` Accuracy (`0.4458 -> 0.5147` Baseline; `0.4379 -> 0.5181` Optimized), Macro-F1 (`0.4095 -> 0.5145`; `0.4006 -> 0.5085`), and emerging recall (`0.0 -> 0.5649 / 0.5253`).
+     - `4_adapt_full` (all classes in `batches 4–6`): further improves Accuracy (`0.6026 / 0.6081`) and Macro-F1 (`0.5617 / 0.5675`) by combining new-class learning with covariate-drift adaptation.
 4. **Computational Cost:**
    - **Binary GA FS:** `45.26s` one-time cost, reducing downstream SHAP `TreeExplainer` dimensionality by `86.72%` (`128 -> 17` features), making full-split SHAP generation feasible in ~4 minutes on CPU across all scenarios.
    - **HPO (`BUDGET = 36`):** `8.56s` (GA) to `13.31s` (PSO) per run.
