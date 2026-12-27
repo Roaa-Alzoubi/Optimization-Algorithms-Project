@@ -1,0 +1,22 @@
+{
+  "signed": {
+    "params": {
+      "n_estimators": 300,
+      "max_depth": 40,
+      "min_samples_split": 18,
+      "min_samples_leaf": 1,
+      "max_features": 0.13637146187046167
+    },
+    "val_macro_f1": 0.9778
+  },
+  "absolute": {
+    "params": {
+      "n_estimators": 300,
+      "max_depth": 40,
+      "min_samples_split": 3,
+      "min_samples_leaf": 1,
+      "max_features": 0.17743678637687454
+    },
+    "val_macro_f1": 0.9805
+  }
+}
