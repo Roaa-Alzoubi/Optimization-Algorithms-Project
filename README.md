@@ -345,7 +345,7 @@ PSO-optimized, and SA-optimized Random Forest models across the
 historical test window and the four distribution-shift scenarios.
 
 This experiment must be distinguished from the 40-evaluation
-PSO/SA experiment documented in Section 12.
+PSO/SA experiment documented in Section 13.
 
 ### Hyperparameter Search Configuration
 
