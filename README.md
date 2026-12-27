@@ -105,7 +105,18 @@ Validation results:
 - 0 duplicate rows in the processed CSV.
 - 0 constant features.
 
-The processed CSV is not scaled. The preprocessing module provides `StandardScaler` and `RobustScaler`. Scalers must be fitted on training data only to avoid data leakage.
+The original processed CSV is preserved without scaling.
+
+A separate scaling pipeline is implemented in `src/data/apply_scaling.py`:
+- Uses `StandardScaler` on the 128 numerical features.
+- Fits the scaler on training data only.
+- Applies the fitted scaler to both training and test data.
+- Preserves the original labels and batch identifiers.
+- Saves the fitted scaler as `models/standard_scaler.joblib`.
+- Saves scaled datasets under `data/modeling/scaled/`.
+- Saves preprocessing details in `reports/preprocessing/scaling_report.json`.
+
+The original `train.csv` and `test.csv` files remain unchanged. The existing Random Forest experiments continue to use the original unscaled datasets.
 
 ## 5. Outlier Analysis
 
@@ -145,16 +156,26 @@ Generated figures are stored in `results/figures/`:
 data/
   raw/gas_sensor_drift/Dataset/
   processed/gas_sensor_drift_all_batches.csv
+  modeling/
+    train.csv
+    test.csv
+    scaled/
+      train_scaled.csv
+      test_scaled.csv
 src/data/
   preprocessing.py
   eda.py
+  apply_scaling.py
 reports/
+  preprocessing/
+    scaling_report.json
   class_distribution_by_batch.csv
   feature_summary.csv
   outlier_summary.csv
 results/figures/
 notebooks/
 models/
+  standard_scaler.joblib
 main.py
 requirements.txt
 README.md
@@ -178,6 +199,12 @@ Run preprocessing:
 
 ```bash
 python src/data/preprocessing.py
+```
+
+Run the scaling pipeline:
+
+```bash
+python src/data/apply_scaling.py
 ```
 
 Generate EDA figures:
@@ -261,7 +288,26 @@ Detailed counts and percentages are stored in:
 `reports/scenarios/class_distribution_shift.csv`
 
 
-## 12. Random Forest Hyperparameter Optimization
+## 12. T8 — Compact Classifier Selection
+
+Five classifiers were evaluated using 5-fold stratified
+cross-validation on the historical training window.
+
+| Model | CV Macro-F1 |
+|---|---:|
+| MLP(64) | 0.9914 |
+| Logistic Regression | 0.9905 |
+| Random Forest | 0.9831 |
+| kNN(5) | 0.9819 |
+| SVM-RBF | 0.9673 |
+
+Random Forest was retained as the working classifier for
+the PSO and SA optimization pipeline. The full model
+comparison is owned by Member 4.
+
+Results: `results/tables/T8_model_comparison_compact.csv`.
+
+## 13. Random Forest Hyperparameter Optimization
 
 Three configurations were evaluated using the same training
 and validation split:
@@ -292,7 +338,7 @@ the best-performing model.
 Detailed results are available in `reports/modeling/`.
 
 
-## 13. Genetic Algorithm (GA) & Unified Cross-Scenario Evaluation (M3 & M5)
+## 14. Genetic Algorithm (GA) & Unified Cross-Scenario Evaluation (M3 & M5)
 
 **Contributors (M3 & M5):**
 - **Abdalluh Majdi Al-Khasawneh** | ID: `177406`
@@ -325,7 +371,120 @@ A standalone unified evaluation pipeline (`src/models/unified_evaluation.py`) be
 
 **Key Finding:** GA matched PSO's held-out test performance (`0.986245` accuracy, `0.979253` Macro F1) and significantly outperformed SA across all drift scenarios while cutting training time roughly in half compared to PSO and Baseline (`1.95s` vs. `3.91s` and `4.07s`).
 
-## 14. Updated Results (Data Version v2) for M3 & M5
+## 15. Updated Results (Data Version v2) for M3 & M5
 - **T6 Binary GA Feature Selection:** Reduced 128 features to 17 (86.7% reduction, val macro-F1 improved from 0.9806 to 0.9850).
 - **T13 Fair HPO:** Multi-seed evaluation (36 budget) comparing GA, PSO, SA on standard search space.
 - **M5 Emerging & Unified Evaluation:** Evaluated across all 4 scenarios with S3 two-stage detection and adaptation. Detailed artifacts in `results/tables/` and `results/figures/`.
+## 16. T11 Scenario Evaluation — Notebook Experiment
+
+A separate Notebook experiment was used to evaluate the Baseline,
+PSO-optimized, and SA-optimized Random Forest models across the
+historical test window and the four distribution-shift scenarios.
+
+This experiment must be distinguished from the 40-evaluation
+PSO/SA experiment documented in Section 13.
+
+### Hyperparameter Search Configuration
+
+- Optimization objective: validation Macro-F1.
+- Random seed: 42.
+- Search budget: 36 objective evaluations per optimizer.
+- PSO: 6 particles and 6 generations.
+- SA: one initial solution and 35 candidate evaluations.
+- All 128 features were used.
+- PSO achieved validation Macro-F1 of 0.982186.
+- SA achieved validation Macro-F1 of 0.964019.
+- PSO was selected based on validation performance.
+
+The selected parameters are stored in
+`results/tables/T9_best_params.json`, and the search history is
+stored in `results/tables/T9_hpo_history.csv`.
+
+### Scenario Evaluation
+
+The T11 evaluation covers:
+
+1. **S1 — Label-drift scenarios:** Random and region-based label
+   changes at 15%, 30%, and 45%. Region-based scenarios include
+   evaluation with the old model and after retraining on drifted
+   labels.
+2. **S2 — Covariate shift P(X):** Evaluation on future data with
+   changed feature distribution.
+3. **S3 — Emerging class:** Toluene (class ID 5 in the Notebook's
+   zero-based labels; Class 6 in the dataset description) was
+   excluded from training and validation. The model was evaluated
+   on future batches 7–10 and a pure historical test set.
+   This is a simulated emerging-class experiment, not a claim that
+   Toluene first appeared historically in those future batches.
+4. **S4 — Prior probability shift P(Y):** Evaluation after changing
+   class proportions while preserving the within-class feature
+   distribution.
+
+### Selected T11 Test Results
+
+The following table reports Macro-F1 from the Notebook experiment.
+
+| Scenario / evaluation | Baseline | Optimized-PSO | Optimized-SA |
+|---|---:|---:|---:|
+| S0 — Historical baseline | 0.9846 | 0.9823 | 0.9506 |
+| S1 region 30 — Old model | 0.6951 | 0.6932 | 0.6785 |
+| S1 region 30 — Retrained | 0.9787 | 0.9751 | 0.9704 |
+| S2 — Covariate shift P(X) | 0.4352 | 0.4235 | 0.4223 |
+| S3 — Future batches 7–10 | 0.4095 | 0.3796 | 0.3945 |
+| S3 — Pure historical test | 0.8083 | 0.8043 | 0.7959 |
+| S4 — Prior probability shift P(Y) | 0.9876 | 0.9869 | 0.9684 |
+
+Across all 14 evaluation rows, the Baseline achieved the
+highest mean Macro-F1 (0.7541), followed by Optimized-PSO
+(0.7503) and Optimized-SA (0.7400). Therefore, the PSO
+improvement observed during historical validation did not
+translate into the best average performance across all
+distribution-shift scenarios.
+
+The results show that performance can decrease substantially
+under covariate shift and emerging-class conditions. Retraining
+on regionally drifted labels improves performance compared with
+using the old model in the corresponding S1 scenarios.
+
+For the emerging-class scenario, the held-out Toluene class
+cannot be recognized by a classifier that was not trained on it.
+Its per-class recall was 0.0 for all three models on the future
+batches 7–10 evaluation. This should be interpreted separately
+from overall accuracy and Macro-F1.
+
+### T11 Output Files
+
+- `results/tables/T11_scenario_metrics.csv` — overall metrics,
+  including accuracy, macro precision, macro recall, Macro-F1,
+  and rare-class recall.
+- `results/tables/T11_per_class_precision_recall.csv` —
+  per-class precision, recall, F1-score, and support.
+- `notebooks/member2_scenarios_and_gradient_optimizers.ipynb` —
+  experiment implementation and evaluation workflow.
+- `models/rf_baseline_S0.joblib` — baseline model.
+- `models/rf_optimized_pso_S0.joblib` — PSO model.
+- `models/rf_optimized_sa_S0.joblib` — SA model.
+
+The tables include Baseline, Optimized-PSO, and Optimized-SA
+across all scenario variants and six classes.
+
+## 17. Preprocessing Tests
+
+Automated preprocessing tests are available in
+`tests/test_preprocessing.py`.
+
+The tests verify:
+- Acceptance of valid datasets.
+- Detection of missing feature values.
+- Rejection of invalid class labels.
+- StandardScaler fitting on training data only.
+- RobustScaler fitting on training data only.
+- Rejection of unsupported scaling methods.
+
+Run the tests using:
+
+```bash
+python -m pytest -q tests/test_preprocessing.py
+
+```
+Latest test result: **6 passed**.

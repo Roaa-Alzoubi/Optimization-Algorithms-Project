@@ -4,10 +4,10 @@ scikit-learn
 matplotlib
 seaborn
 jupyter
-
 scipy
 joblib
 ipython
 shap
 xgboost
 python-docx
+pytest
