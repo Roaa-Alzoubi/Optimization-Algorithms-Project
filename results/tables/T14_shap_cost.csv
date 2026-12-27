@@ -1,0 +1,3 @@
+feature_set,explainer,n_features,n_explained_records,fit_seconds,shap_seconds_median,shap_ms_per_record,shap_peak_memory_mb,shap_output_mb,hist_test_macro_f1,time_vs_128,memory_vs_128
+all_128,PSO,128,655,0.26,0.53,0.814,10.1,3.84,0.9787,1.0,1.0
+ga_17,PSO,17,655,0.22,1.31,2.007,6.1,0.51,0.9743,2.472,0.604

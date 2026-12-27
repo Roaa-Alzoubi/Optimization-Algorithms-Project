@@ -338,7 +338,44 @@ the best-performing model.
 Detailed results are available in `reports/modeling/`.
 
 
-## 14. T11 Scenario Evaluation — Notebook Experiment
+## 14. Genetic Algorithm (GA) & Unified Cross-Scenario Evaluation (M3 & M5)
+
+**Contributors (M3 & M5):**
+- **Abdalluh Majdi Al-Khasawneh** | ID: `177406`
+- **Mohammad Mosleh Freaht** | ID: `179770`
+
+### Genetic Algorithm Optimization (M3)
+A Genetic Algorithm optimizer (`src/models/ga_optimizer.py`) was implemented using the exact same search space, `Macro F1` objective (`src/models/objective.py`), and 40-evaluation budget as PSO and SA:
+- **Population & Generations:** 8 individuals across 1 initial + 4 evolved generations ($8 \times 5 = 40$ evaluations).
+- **Genetic Operators:** Tournament selection ($k=3$), uniform crossover ($p_c = 0.8$), random resetting mutation ($p_m = 0.25$), and elitism (top 2 individuals preserved per generation).
+- **Best Validation Macro F1:** `0.994457` (achieved in Generation 4).
+- **Best Hyperparameters:** `n_estimators=150`, `max_depth=None`, `min_samples_split=8`, `min_samples_leaf=4`, `max_features="sqrt"`.
+
+### Unified Cross-Scenario Evaluation (M5)
+A standalone unified evaluation pipeline (`src/models/unified_evaluation.py`) benchmarked all four models (`Baseline`, `PSO`, `SA`, `GA`) across standard and drift scenarios (`reports/modeling/m5_unified_comparison.csv`):
+
+| Scenario | Model | Accuracy | Macro F1 | Weighted F1 | Train Time (s) |
+|---|---|---:|---:|---:|---:|
+| Standard Test Split | Baseline | 0.987620 | 0.984447 | 0.987625 | 4.0730 |
+| Standard Test Split | PSO | 0.986245 | 0.979253 | 0.986304 | 3.9127 |
+| Standard Test Split | SA | 0.983494 | 0.970997 | 0.983428 | 17.0270 |
+| Standard Test Split | GA | 0.986245 | 0.979253 | 0.986304 | 1.9493 |
+| Temporal Drift (Batches 1-5 → 6-10) | Baseline | 0.516201 | 0.463218 | 0.481485 | 4.9894 |
+| Temporal Drift (Batches 1-5 → 6-10) | PSO | 0.488567 | 0.442800 | 0.460412 | 4.9347 |
+| Temporal Drift (Batches 1-5 → 6-10) | SA | 0.429114 | 0.390988 | 0.411768 | 22.3011 |
+| Temporal Drift (Batches 1-5 → 6-10) | GA | 0.484577 | 0.440098 | 0.457963 | 2.4194 |
+| P(X) Feature Shift | Baseline | 0.627030 | 0.484568 | 0.625958 | 4.8900 |
+| P(X) Feature Shift | PSO | 0.590421 | 0.462025 | 0.597533 | 4.9050 |
+| P(X) Feature Shift | SA | 0.528214 | 0.405527 | 0.541781 | 22.5484 |
+| P(X) Feature Shift | GA | 0.590146 | 0.461352 | 0.598039 | 2.4117 |
+
+**Key Finding:** GA matched PSO's held-out test performance (`0.986245` accuracy, `0.979253` Macro F1) and significantly outperformed SA across all drift scenarios while cutting training time roughly in half compared to PSO and Baseline (`1.95s` vs. `3.91s` and `4.07s`).
+
+## 15. Updated Results (Data Version v2) for M3 & M5
+- **T6 Binary GA Feature Selection:** Reduced 128 features to 17 (86.7% reduction, val macro-F1 improved from 0.9806 to 0.9850).
+- **T13 Fair HPO:** Multi-seed evaluation (36 budget) comparing GA, PSO, SA on standard search space.
+- **M5 Emerging & Unified Evaluation:** Evaluated across all 4 scenarios with S3 two-stage detection and adaptation. Detailed artifacts in `results/tables/` and `results/figures/`.
+## 16. T11 Scenario Evaluation — Notebook Experiment
 
 A separate Notebook experiment was used to evaluate the Baseline,
 PSO-optimized, and SA-optimized Random Forest models across the
@@ -431,7 +468,7 @@ from overall accuracy and Macro-F1.
 The tables include Baseline, Optimized-PSO, and Optimized-SA
 across all scenario variants and six classes.
 
-## 15. Preprocessing Tests
+## 17. Preprocessing Tests
 
 Automated preprocessing tests are available in
 `tests/test_preprocessing.py`.

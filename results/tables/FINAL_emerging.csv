@@ -1,0 +1,11 @@
+source,method,eval_split,auroc,unknown_recall,false_unknown_rate
+M3 Unsupervised Detector (128 feats),kNN (k=5 distance),test_pure (batches 1-3),0.9176,0.25,0.072
+M3 Unsupervised Detector (128 feats),kNN (k=5 distance),test_all (batches 7-10),0.2734,0.3209,0.6646
+M3 Unsupervised Detector (128 feats),Mahalanobis distance,test_pure (batches 1-3),0.9269,0.6875,0.0689
+M3 Unsupervised Detector (128 feats),Mahalanobis distance,test_all (batches 7-10),0.3456,0.6581,0.8054
+M3 Unsupervised Detector (128 feats),Isolation Forest,test_pure (batches 1-3),0.8488,0.0625,0.0814
+M3 Unsupervised Detector (128 feats),Isolation Forest,test_all (batches 7-10),0.5065,0.0,0.0746
+M5 XAI Unknown Detector (T20-i),XAI-based retrained,test_pure (batches 1-3),0.9374,0.5625,0.0626
+M5 XAI Unknown Detector (T20-i),XAI-based retrained,test_all (batches 7-10),0.3946,0.7117,0.7486
+M5 XAI Unknown Detector (T20-i),XAI-based optimized,test_pure (batches 1-3),0.9651,0.625,0.0595
+M5 XAI Unknown Detector (T20-i),XAI-based optimized,test_all (batches 7-10),0.3947,0.4305,0.5927

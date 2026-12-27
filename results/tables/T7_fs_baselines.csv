@@ -1,0 +1,6 @@
+method,n_features,val_macro_f1,hist_test_macro_f1,S2_px_macro_f1
+All 128 Features,128,0.9806,0.9846,0.4352
+GA-FS (17 features),17,0.985,0.9773,0.3712
+Top-17 RF Importance,17,0.978,0.9765,0.3086
+Top-17 Mutual Info,17,0.9733,0.9761,0.2793
+Random-17 (5-seed mean),17,0.9724,0.9725,0.3801

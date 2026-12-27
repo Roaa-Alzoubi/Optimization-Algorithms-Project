@@ -1,0 +1,7 @@
+scenario,label_changed_% (train),label_changed_% (val),label_changed_% (hist_test),region_threshold,kNN agreement clean labels,kNN agreement drifted labels,agreement on changed recs (clean→drift)
+S1_region_15,15.013,14.198,18.321,8.395,0.977,0.802,0.97 → 0.02
+S1_region_30,30.025,28.55,31.298,4.332,0.977,0.672,0.99 → 0.01
+S1_region_45,44.987,43.206,45.038,1.259,0.977,0.537,0.99 → 0.01
+S1_random_15,15.013,14.962,14.962,,0.977,0.832,0.97 → 0.00
+S1_random_30,30.025,29.924,29.924,,0.977,0.69,0.96 → 0.01
+S1_random_45,44.987,45.038,45.038,,0.977,0.54,0.98 → 0.01

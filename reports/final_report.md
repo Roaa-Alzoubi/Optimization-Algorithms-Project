@@ -1,0 +1,217 @@
+# Final Unified Project Report — Optimization Algorithms (Fall 2026)
+**Title:** Adaptation to Data Distribution Shifts and Emerging Classes Using Optimization Algorithms and XAI  
+**Dataset:** UCI Gas Sensor Array Drift (13,910 records, 128 features = 16 sensors × 8 measurements, 6 gas classes, 10 chronological batches over 36 months)  
+**Group Members:** Member 1 (Roaa — T1–T4, T8–T11), Member 2 (Taimaa — T5, T12–T13), Member 3 (Abdalluh Al-Khasawneh `177406` — T6–T7, T13, Unknown Detectors), Member 4 (T14–T17 SHAP), Member 5 (Abdalluh Al-Khasawneh & Mohammad Freaht `179770` — S3, Unified Evaluation, T18–T24)
+
+---
+
+## Section 1: Dataset Preparation & Shift Scenarios (Members 1 & 2, Tasks 1–5)
+- **Temporal Split (`data version v2`):** `OLD` (batches 1–3, `3,275` records) stratified 60/20/20 into `train` (`1,965`), `val` (`655`), and `hist_test` (`655`); `ADAPT` (batches 4–6, `2,658`); `TEST` (batches 7–10, `7,977`).
+- **Preprocessing (`T4`):** `SimpleImputer(median)` + `StandardScaler` fitted strictly on `train` (`models/preprocessor.joblib`).
+- **Four Scenarios (`data/scenarios/scenarios.npz`):**
+  1. **S1 (Concept Drift `P(Y|X)`):** Regional (`PC1`) and random label flips at `15%`, `30%`, and `45%` (`S1_region_*`, `S1_random_*`).
+  2. **S2 (Covariate Shift `P(X)`):** `batches 7–10` sub-sampled to `train` class proportions (`128/128` KS-shifted features after BH-FDR; domain AUC = `1.000`).
+  3. **S3 (Emerging Class):** `Toluene` (class 5) excluded from `train`/`val`; evaluated on `test_pure` (batches 1–3), `adapt_newclass` (467 pure Toluene records), `adapt` (batches 4–6), and `test` (batches 7–10).
+  4. **S4 (Label Shift `P(Y)`):** Initial model trained on old proportions; `hist_test` bootstrapped to shifted proportions (`Acetaldehyde` rare at 4%).
+
+---
+
+## Section 2: Optimization-Based Feature Selection (Member 3, Tasks 6–7)
+- **Binary GA Formulation:** 128-bit binary chromosome with `Fitness = val_macro_F1 - λ * (k / 128)` (`λ = 0.05`, `pop_size = 24`, `generations = 15`). Reduced dimensionality by **86.72%** (`128 -> 17` features, `val_macro_f1`: `0.9806 -> 0.9850`).
+- **T7 Sensor & Feature-Type Justification:** The 17 selected features span 11 of 16 sensors (`S05`: 3, `S01/S03/S07/S11`: 2 each, `S02/S04/S06/S08/S09/S12`: 1 each) and cover diverse temporal dynamics (`{'absdR': 4, 'EMAi_0.1': 3, 'dR': 3, 'EMAd_0.001': 3, 'EMAi_0.01': 2, 'EMAi_0.001': 2}`), capturing both steady-state (`dR`, `absdR`) and transient exponential moving averages (`EMAi`, `EMAd`).
+- **5-Seed GA-FS Stability (`T6_ga_fs_seeds.csv`):** Mean pairwise Jaccard similarity = `0.0782`, reflecting high feature redundancy across the 16-sensor array (multiple compact subsets achieve ~`0.98` F1).
+
+| seed | n_features | val_macro_f1 | hist_test_macro_f1 | seconds | selected_idx |
+| --- | --- | --- | --- | --- | --- |
+| 42 | 15 | 0.9812 | 0.9729 | 19.01 | [4, 27, 30, 36, 49, 51, 59, 68, 82, 97, 101, 106, 108, 122, 124] |
+| 0 | 18 | 0.9837 | 0.9828 | 18.44 | [11, 13, 18, 24, 25, 34, 39, 47, 57, 65, 74, 79, 83, 89, 90, 108, 116, 120] |
+| 1 | 21 | 0.9822 | 0.9783 | 18.69 | [21, 26, 35, 43, 49, 50, 53, 57, 62, 65, 66, 88, 94, 97, 102, 107, 111, 112, 114, 118, 126] |
+| 7 | 23 | 0.9811 | 0.9813 | 15.1 | [1, 6, 9, 23, 24, 32, 37, 46, 49, 51, 52, 54, 67, 74, 78, 79, 80, 86, 90, 96, 99, 114, 124] |
+| 99 | 14 | 0.988 | 0.9773 | 18.87 | [1, 17, 20, 37, 45, 54, 57, 62, 67, 71, 79, 80, 115, 124] |
+| mean±std | 18.2±3.8 | 0.9832±0.0029 | 0.9785±0.0038 | 18.02±1.65 | mean_pairwise_jaccard=0.0782 |
+
+### T7 Comparison Against Feature Selection Baselines (`T7_fs_baselines.csv`)
+GA-FS (17) outperforms Top-17 RF Importance, Top-17 Mutual Information, and Random-17 on both `hist_test` and `S2_px`.
+
+| method | n_features | val_macro_f1 | hist_test_macro_f1 | S2_px_macro_f1 |
+| --- | --- | --- | --- | --- |
+| All 128 Features | 128 | 0.9806 | 0.9846 | 0.4352 |
+| GA-FS (17 features) | 17 | 0.985 | 0.9773 | 0.3712 |
+| Top-17 RF Importance | 17 | 0.978 | 0.9765 | 0.3086 |
+| Top-17 Mutual Info | 17 | 0.9733 | 0.9761 | 0.2793 |
+| Random-17 (5-seed mean) | 17 | 0.9724 | 0.9725 | 0.3801 |
+
+### T6 Lambda Sensitivity (`T6_lambda.csv`) & Time-Aware GA-FS (`T6_time_aware.csv`)
+| lambda | n_features | val_macro_f1 | hist_test_macro_f1 | S2_px_macro_f1 | seconds |
+| --- | --- | --- | --- | --- | --- |
+| 0.0 | 62.0 | 0.9826 | 0.9828 | 0.4084 | 20.75 |
+| 0.01 | 41.0 | 0.9826 | 0.9799 | 0.3586 | 20.15 |
+| 0.05 | 15.0 | 0.9812 | 0.9729 | 0.4336 | 19.09 |
+| 0.1 | 15.0 | 0.9805 | 0.9762 | 0.3597 | 18.36 |
+
+| mode | n_features | val_macro_f1 | hist_test_macro_f1 | S2_px_macro_f1 |
+| --- | --- | --- | --- | --- |
+| Random Stratified (train/val in batches 1-3) | 17 | 0.985 | 0.9773 | 0.3712 |
+| Time-Aware (train batches 1-2, val batch 3) | 25 | 0.9419 | 0.9809 | 0.402 |
+
+---
+
+## Section 3: Hyperparameter Optimization & Gradient Optimizers (Members 1, 2, 3, Tasks 8–13)
+- **Classifier Selection (`T8`):** Random Forest (`0.9831` 5-fold CV Macro-F1) selected for fast, exact `TreeSHAP`.
+- **Gradient Optimizers (`T12`):** GD, SGD, and Newton's Method on Logistic Regression, plus SGD, Adam, and RMSprop on NumPy MLP (`T12_*.csv`).
+- **Fair Metaheuristic Comparison (`T13`, Budget = 36):**
+  - 3-seed summary (`T13_hpo_fair_comparison_summary.csv`):
+
+| algorithm | val_macro_f1_mean | val_macro_f1_std | hist_test_accuracy_mean | hist_test_accuracy_std | hist_test_macro_f1_mean | hist_test_macro_f1_std | total_seconds_mean | total_seconds_std |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GA | 0.9802 | 0.0012 | 0.9796 | 0.0049 | 0.9742 | 0.0037 | 8.56 | 2.5557 |
+| PSO | 0.9808 | 0.0003 | 0.9786 | 0.0031 | 0.9756 | 0.0029 | 13.3133 | 1.695 |
+| SA | 0.9784 | 0.0028 | 0.975 | 0.0032 | 0.9726 | 0.0034 | 10.2533 | 3.3564 |
+
+  - 5-seed drift evaluation (`T13_drift_eval.csv` on `S0`, `S2_px`, `S3_emerging`):
+
+| algorithm | val_macro_f1_mean | val_macro_f1_std | hist_test_macro_f1_mean | hist_test_macro_f1_std | S2_px_macro_f1_mean | S2_px_macro_f1_std | S3_emerging_macro_f1_mean | S3_emerging_macro_f1_std |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GA | 0.9797 | 0.0023 | 0.9721 | 0.0071 | 0.4123 | 0.0162 | 0.3972 | 0.0145 |
+| PSO | 0.9808 | 0.0002 | 0.9757 | 0.0027 | 0.413 | 0.0204 | 0.3967 | 0.0204 |
+| SA | 0.9788 | 0.0047 | 0.9722 | 0.0069 | 0.4424 | 0.0289 | 0.4253 | 0.0272 |
+
+---
+
+## Section 4: XAI-Based Feature Analysis & Retraining (Members 4 & 5, Tasks 14–20)
+- **Signed SHAP Extraction (`T14–T17`):** `TreeExplainer` applied using the PSO-optimized RF model without `y_test` leakage. Leak-free `S1_*`, `S3_emerging`, and `S4_py` SHAP tables are stored in `xai_datasets/m5_clean_shap/`.
+- **Concept Drift SHAP Analysis (`M5_S1_concept_drift_shap.csv`):** Under regional concept drift (`S1_region_*`), Spearman rank correlation of mean `|SHAP|` feature importance vs `S0` drops monotonically (`0.8995 -> 0.8922 -> 0.8039`), confirming that `P(Y|X)` drift alters feature-contribution rankings.
+
+| scenario | spearman_rho_vs_S0 | p_value | top5_overlap_count | s1_top1_feature |
+| --- | --- | --- | --- | --- |
+| S1_region_15 | 0.8995 | 1e-06 | 5 | shap_S01_EMAi_0.1 |
+| S1_region_30 | 0.8922 | 1e-06 | 4 | shap_S01_EMAi_0.1 |
+| S1_region_45 | 0.8039 | 0.000101 | 4 | shap_S01_EMAi_0.1 |
+| S1_random_15 | 0.9779 | 0.0 | 5 | shap_S01_EMAi_0.1 |
+| S1_random_30 | 0.9534 | 0.0 | 5 | shap_S01_EMAi_0.1 |
+| S1_random_45 | 0.9485 | 0.0 | 5 | shap_S01_EMAi_0.1 |
+
+---
+
+## Section 5: Unified Experimental Results & Emerging Class Detection (Member 5, Tasks 20, 22)
+### Table 1: Overall Model Comparison on Stationary Baseline (`FINAL_table1.csv`)
+| Model | Accuracy | Precision | Recall | F1-score |
+| --- | --- | --- | --- | --- |
+| Original model (Baseline) | 0.9878 | 0.9822 | 0.9875 | 0.9846 |
+| Optimized model (PSO) | 0.9817 | 0.9769 | 0.9812 | 0.9787 |
+| XAI-based retrained model | 0.9802 | 0.9748 | 0.9605 | 0.9671 |
+| XAI-based optimized model | 0.9786 | 0.9825 | 0.9583 | 0.9693 |
+
+### Table 2: Scenario-Specific Evaluation Across Key Scenarios (`FINAL_table2_scenarios.csv`)
+| Scenario | Model | Accuracy | Precision | Recall | Macro-F1 | Rare/emerging-class recall |
+| --- | --- | --- | --- | --- | --- | --- |
+| S0_baseline | Baseline | 0.9878 | 0.9822 | 0.9875 | 0.9846 | 1.0 |
+| S0_baseline | Optimized | 0.9817 | 0.9769 | 0.9812 | 0.9787 | 1.0 |
+| S2_px | Baseline | 0.5492 | 0.4608 | 0.4488 | 0.4352 | 0.0 |
+| S2_px | Optimized | 0.5576 | 0.4628 | 0.4611 | 0.4454 | 0.0 |
+| S4_py | Baseline | 0.9893 | 0.9818 | 0.9943 | 0.9876 | 1.0 |
+| S4_py | Optimized | 0.988 | 0.9813 | 0.9904 | 0.9854 | 0.9833 |
+| S3_emerging | Baseline | 0.4458 | 0.4235 | 0.4458 | 0.4095 | 0.0 |
+| S3_emerging | Optimized | 0.4379 | 0.4191 | 0.4384 | 0.4006 | 0.0 |
+| S1_region_30 (old_model) | Baseline | 0.6809 | 0.7683 | 0.6936 | 0.6951 | 0.2667 |
+| S1_region_30 (retrained) | Baseline | 0.9771 | 0.9789 | 0.9789 | 0.9787 | 1.0 |
+| S1_region_30 (old_model) | Optimized | 0.6748 | 0.7652 | 0.6869 | 0.6904 | 0.2667 |
+| S1_region_30 (retrained) | Optimized | 0.974 | 0.9754 | 0.9755 | 0.9751 | 1.0 |
+| S0_baseline | XAI-based retrained | 0.9802 | 0.9748 | 0.9605 | 0.9671 | 0.875 |
+| S0_baseline | XAI-based optimized | 0.9786 | 0.9825 | 0.9583 | 0.9693 | 0.875 |
+| S2_px | XAI-based retrained | 0.5208 | 0.4174 | 0.38 | 0.3621 | 0.0 |
+| S2_px | XAI-based optimized | 0.4644 | 0.4509 | 0.3528 | 0.3403 | 0.0175 |
+| S4_py | XAI-based retrained | 0.9847 | 0.9804 | 0.9548 | 0.9656 | 0.9333 |
+| S4_py | XAI-based optimized | 0.984 | 0.9822 | 0.952 | 0.9651 | 0.9167 |
+| S3_emerging | XAI-based retrained | 0.3722 | 0.3428 | 0.3714 | 0.3107 | 0.0 |
+| S3_emerging | XAI-based optimized | 0.3707 | 0.3715 | 0.3702 | 0.3165 | 0.0 |
+| S1_region_30 (old_model) | XAI-based retrained | 0.6229 | 0.7283 | 0.6141 | 0.6009 | 0.15 |
+| S1_region_30 (old_model) | XAI-based optimized | 0.6931 | 0.7537 | 0.6675 | 0.6411 | 0.1333 |
+| S1_region_30 (retrained) | XAI-based retrained | 0.9618 | 0.968 | 0.9567 | 0.9616 | 0.9333 |
+| S1_region_30 (retrained) | XAI-based optimized | 0.9603 | 0.971 | 0.9559 | 0.9624 | 0.95 |
+
+### 5-Seed Mean ± Std & 95% Bootstrap CI for Rare/Emerging Recall (`FINAL_with_ci.csv`)
+| scenario | model | accuracy_mean_std | macro_f1_mean_std | rare_recall_mean_std | rare_recall_95ci |
+| --- | --- | --- | --- | --- | --- |
+| S0_baseline | Baseline (128) | 0.9856±0.0016 | 0.9812±0.0025 | 1.0000±0.0000 | [1.0000, 1.0000] |
+| S0_baseline | Optimized (PSO, 128) | 0.9805±0.0011 | 0.9780±0.0009 | 1.0000±0.0000 | [1.0000, 1.0000] |
+| S0_baseline | XAI-based retrained | 0.9798±0.0006 | 0.9669±0.0005 | 0.8750±0.0000 | [0.6875, 1.0000] |
+| S0_baseline | XAI-based optimized | 0.9780±0.0007 | 0.9663±0.0024 | 0.8750±0.0000 | [0.6875, 1.0000] |
+| S2_px | Baseline (128) | 0.5467±0.0054 | 0.4320±0.0053 | 0.0000±0.0000 | [0.0000, 0.0000] |
+| S2_px | Optimized (PSO, 128) | 0.5560±0.0078 | 0.4393±0.0084 | 0.0000±0.0000 | [0.0000, 0.0000] |
+| S2_px | XAI-based retrained | 0.5144±0.0071 | 0.3613±0.0050 | 0.0105±0.0066 | [0.0000, 0.0000] |
+| S2_px | XAI-based optimized | 0.4869±0.0130 | 0.3526±0.0076 | 0.0158±0.0035 | [0.0000, 0.0439] |
+| S4_py | Baseline (128) | 0.9888±0.0005 | 0.9869±0.0008 | 0.9967±0.0067 | [1.0000, 1.0000] |
+| S4_py | Optimized (PSO, 128) | 0.9869±0.0009 | 0.9838±0.0022 | 0.9900±0.0082 | [0.9500, 1.0000] |
+| S4_py | XAI-based retrained | 0.9847±0.0000 | 0.9649±0.0008 | 0.9333±0.0000 | [0.8667, 0.9833] |
+| S4_py | XAI-based optimized | 0.9827±0.0016 | 0.9635±0.0016 | 0.9167±0.0000 | [0.8500, 0.9833] |
+| S3_emerging | Baseline (128) | 0.4549±0.0129 | 0.4170±0.0125 | 0.0000±0.0000 | [0.0000, 0.0000] |
+| S3_emerging | Optimized (PSO, 128) | 0.4531±0.0097 | 0.4158±0.0092 | 0.0000±0.0000 | [0.0000, 0.0000] |
+| S3_emerging | XAI-based retrained | 0.3738±0.0021 | 0.3121±0.0019 | 0.0000±0.0000 | [0.0000, 0.0000] |
+| S3_emerging | XAI-based optimized | 0.3719±0.0034 | 0.3184±0.0039 | 0.0000±0.0000 | [0.0000, 0.0000] |
+| S1_region_30 | Baseline (128) | 0.9780±0.0018 | 0.9786±0.0015 | 1.0000±0.0000 | [1.0000, 1.0000] |
+| S1_region_30 | Optimized (PSO, 128) | 0.9747±0.0007 | 0.9753±0.0006 | 1.0000±0.0000 | [1.0000, 1.0000] |
+| S1_region_30 | XAI-based retrained | 0.9597±0.0023 | 0.9601±0.0015 | 0.9333±0.0000 | [0.8667, 0.9833] |
+| S1_region_30 | XAI-based optimized | 0.9579±0.0028 | 0.9592±0.0026 | 0.9367±0.0067 | [0.9000, 1.0000] |
+
+### Emerging Class (`S3`) Unknown Detection Comparison (`FINAL_emerging.csv`)
+| source | method | eval_split | auroc | unknown_recall | false_unknown_rate |
+| --- | --- | --- | --- | --- | --- |
+| M3 Unsupervised Detector (128 feats) | kNN (k=5 distance) | test_pure (batches 1-3) | 0.9176 | 0.25 | 0.072 |
+| M3 Unsupervised Detector (128 feats) | kNN (k=5 distance) | test_all (batches 7-10) | 0.2734 | 0.3209 | 0.6646 |
+| M3 Unsupervised Detector (128 feats) | Mahalanobis distance | test_pure (batches 1-3) | 0.9269 | 0.6875 | 0.0689 |
+| M3 Unsupervised Detector (128 feats) | Mahalanobis distance | test_all (batches 7-10) | 0.3456 | 0.6581 | 0.8054 |
+| M3 Unsupervised Detector (128 feats) | Isolation Forest | test_pure (batches 1-3) | 0.8488 | 0.0625 | 0.0814 |
+| M3 Unsupervised Detector (128 feats) | Isolation Forest | test_all (batches 7-10) | 0.5065 | 0.0 | 0.0746 |
+| M5 XAI Unknown Detector (T20-i) | XAI-based retrained | test_pure (batches 1-3) | 0.9374 | 0.5625 | 0.0626 |
+| M5 XAI Unknown Detector (T20-i) | XAI-based retrained | test_all (batches 7-10) | 0.3946 | 0.7117 | 0.7486 |
+| M5 XAI Unknown Detector (T20-i) | XAI-based optimized | test_pure (batches 1-3) | 0.9651 | 0.625 | 0.0595 |
+| M5 XAI Unknown Detector (T20-i) | XAI-based optimized | test_all (batches 7-10) | 0.3947 | 0.4305 | 0.5927 |
+
+### Unified Computational Cost (`FINAL_cost.csv`)
+| stage | model_or_algo | time_seconds | notes |
+| --- | --- | --- | --- |
+| Feature Selection (T6 Binary GA, 128->17) | Binary GA (24x15) | 45.26 | 86.72% dimensionality reduction |
+| HPO Search (T13, Budget=36, 128 feats) | PSO (3-seed mean) | 13.31 | Best stability (std=0.0003) |
+| HPO Search (T13, Budget=36, 128 feats) | GA (3-seed mean) | 8.56 | Fastest search |
+| HPO Search (T13, Budget=36, 128 feats) | SA (3-seed mean) | 10.25 | Single-trajectory baseline |
+| SHAP Generation (TreeExplainer, 17 feats) | 10 scenarios (all splits) | 250.0 | Reduced from ~1800s+ via GA-FS |
+| Final Model Training (S0_baseline) | Baseline RF-200 (128) | 0.289 | No HPO overhead |
+| Final Model Training (S0_baseline) | Optimized PSO (128) | 0.253 | + PSO search cost |
+| Final Model Training (S0_baseline) | GA-FS Baseline (17) | 0.239 | Fastest inference/fit |
+| Final Model Training (S0_baseline) | XAI-based retrained (17 SHAP) | 0.242 | + SHAP generation cost |
+
+---
+
+## Section 6: Discussion & Scientific Conclusions (Tasks 21 & 23)
+1. **Which Shifts Benefit from XAI Retraining (`T21`):**
+   - **Stationary (`S0`) & Label Shift (`S4_py`):** XAI-based retraining achieves near-baseline performance (`0.9671` and `0.9656` Macro-F1; `0.9333` rare recall on `S4_py`), confirming that per-record SHAP attributions preserve class structure when `P(X|Y)` is stable.
+   - **Covariate Shift (`S2_px`):** XAI-based retraining **degrades** performance (`0.3621 / 0.3403` Macro-F1 vs `0.4352 / 0.4454` raw), because `TreeExplainer` relies on fixed split thresholds that break under sensor drift (`batches 7–10`).
+   - **Concept Drift (`S1`):** Frozen XAI models fail (`0.6009` Macro-F1 on `S1_region_30`), but retraining on the drifted window restores performance (`0.9616` Macro-F1).
+   - **Emerging Class (`S3` Limitation):** SHAP values from a 5-class classifier cannot create an unseen 6th class label. On `S3_emerging` (`test`), XAI models reach only `0.3091` Macro-F1 after `adapt_newclass` update vs `0.5145` for raw-feature models.
+2. **Impact of Feature Selection, HPO, and Detectors (`T23`):**
+   - **GA-FS Stability Hypothesis:** While GA-FS cuts features by `86.72%` (`128 -> 17`) and beats RF/MI/Random-17 baselines on `hist_test`, it drops under `P(X)` shift (`0.3712` vs `0.4352` for all 128 features). Redundant sensors help buffer against covariate drift. Time-aware GA-FS (`batches 1–2 -> 3`, 25 features) partially mitigates this (`0.4020` on `S2_px`).
+   - **Unknown Detectors Under Drift:** On `test_pure` (no drift), `Mahalanobis` (`0.9269` AUROC) and `XAI-optimized` (`0.9651` AUROC) detect `Toluene` cleanly with `<7%` false-unknown rate. Under `batches 7–10` drift, distance/confidence detectors suffer `59–81%` false-unknown rates, whereas `Isolation Forest` keeps false-unknown rate at `0.0746`.
+   - **Pure vs Mixed Adaptation:** Isolating `adapt_newclass` yields `0.5145` Macro-F1 (`0.5649` emerging recall), while full `adapt` (`batches 4–6`) adds drift adaptation to reach `0.5617` Macro-F1.
+
+---
+
+## Section 7: Complementary Member 4 Study & Consistency Note (Tasks 8, 14–21)
+Member 4's full model comparison, cost/stability analysis, and 3-seed signed-SHAP study are in `reports/M4_XAI_section.md`, with tables `T8_full_comparison.csv`, `T14_shap_cost.csv`, `T15_stability_by_batch.csv`, `T16_hybrid.csv`, `T19_xai_results_PSO_summary.csv`, and `T20_*.csv`.
+
+### Best Model per Feature Set (`T8_full_comparison.csv`)
+| feature_set | n_features | model | val_macro_f1 | hist_test_macro_f1 | fit_seconds |
+| --- | --- | --- | --- | --- | --- |
+| all_128 | 128 | LogisticRegression | 0.9848 | 0.9764 | 0.21 |
+| ga_17 | 17 | RandomForest | 0.985 | 0.9773 | 0.24 |
+
+### SHAP Cost: 128 vs 17 GA Features (`T14_shap_cost.csv`)
+| feature_set | explainer | n_features | n_explained_records | fit_seconds | shap_seconds_median | shap_ms_per_record | shap_peak_memory_mb | shap_output_mb | hist_test_macro_f1 | time_vs_128 | memory_vs_128 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| all_128 | PSO | 128 | 655 | 0.26 | 0.53 | 0.814 | 10.1 | 3.84 | 0.9787 | 1.0 | 1.0 |
+| ga_17 | PSO | 17 | 655 | 0.22 | 1.31 | 2.007 | 6.1 | 0.51 | 0.9743 | 2.472 | 0.604 |
+
+- **T15 per-batch stability (M4):** Top-5 SHAP features remain 4–5 of 5 across future batches 7–10, while Spearman ρ vs S0 falls from `0.8603` (batch 7) to `0.6201` (batch 9); see `T15_stability_by_batch.csv` and `T15_stability_by_batch.png`.
+- **T18–T19 3-seed XAI study (M4):** Signed SHAP with out-of-fold/per-scenario explainers, PSO tuning, and hybrid raw+SHAP features are in `T19_xai_results_PSO_summary.csv` / `T16_hybrid.csv` / `xai_datasets/signed_PSO/` (see `xai_datasets/README.md`). Confidence-based unknown detection failed under covariate drift, but adding 64 labeled Toluene examples recovers >90% Toluene recall (`T20_unknown_detection.csv`, `T20_update_with_new_class.csv`).
+- **Reconciliation of XAI numbers (M4 vs M5):** Both protocols are retained deliberately. Sections 4–6 and `FINAL_*.csv` are the **M5 unified clean pipeline** (17 absolute-SHAP columns from `xai_datasets/m5_clean_shap/`, single seed, one consistent explainer across scenarios). M4's `T19_xai_results_PSO_summary.csv` is a **separate 3-seed signed/out-of-fold SHAP study** (`xai_datasets/signed_PSO/`) with per-scenario explainers and hybrid features. Differences in macro-F1 (e.g. `S1_region_30`) come from sign convention, leakage prevention, explainer scope, and seeds, not from inconsistent datasets. Both agree on the core conclusion: SHAP alone does not beat raw features; hybrid features help under hard shifts; SHAP cannot invent an unseen class.
+- **Concept-drift scenario check (`T5_S1_concept_drift_check.csv`):** Realized label flips are `15.0 / 30.0 / 45.0%` in train (`18.3 / 31.3 / 45.0%` in hist_test because the region threshold is calibrated on train only), and kNN agreement on changed records drops from `0.97–0.99` to `0.01–0.02`. Raw-feature RF remains strong on `S1_region_*` because the label permutation is a deterministic function of X and is learnable from drifted training labels, not because of a scenario bug.

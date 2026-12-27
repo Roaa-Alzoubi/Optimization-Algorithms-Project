@@ -1,0 +1,10 @@
+scenario,spearman_rho,p_value,top5_overlap,top5_features,mean_abs_shap_ratio
+S1_random_15,0.9755,0.0,4,"S01_EMAi_0.1, S09_EMAi_0.1, S02_EMAi_0.01, S01_absdR, S04_absdR",0.8126
+S1_random_30,0.9387,0.0,4,"S01_EMAi_0.1, S09_EMAi_0.1, S02_EMAi_0.01, S01_absdR, S07_absdR",0.6527
+S1_random_45,0.9412,0.0,4,"S01_EMAi_0.1, S02_EMAi_0.01, S09_EMAi_0.1, S01_absdR, S05_EMAi_0.01",0.4876
+S1_region_15,0.9338,0.0,5,"S02_EMAi_0.01, S01_EMAi_0.1, S09_EMAi_0.1, S01_absdR, S11_EMAi_0.1",0.9896
+S1_region_30,0.9142,0.0,5,"S01_EMAi_0.1, S09_EMAi_0.1, S02_EMAi_0.01, S01_absdR, S11_EMAi_0.1",1.0039
+S1_region_45,0.8627,0.0,4,"S02_EMAi_0.01, S09_EMAi_0.1, S01_EMAi_0.1, S01_absdR, S03_EMAi_0.001",1.0006
+S2_px,0.8946,0.0,5,"S01_EMAi_0.1, S01_absdR, S09_EMAi_0.1, S02_EMAi_0.01, S11_EMAi_0.1",0.5932
+S3_emerging,0.5833,0.014,4,"S01_EMAi_0.1, S09_EMAi_0.1, S02_EMAi_0.01, S01_absdR, S07_absdR",0.5857
+S4_py,0.8799,0.0,4,"S09_EMAi_0.1, S01_EMAi_0.1, S02_EMAi_0.01, S01_absdR, S07_absdR",0.8839
