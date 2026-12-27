@@ -43,6 +43,30 @@ Under P(X) shift, the ranking of features stayed almost the same as in S0 (Spear
 
 (Concept drift = random label flipping. Per-class recall is in `results/tables/T19_xai_results_PSO.csv`.)
 
+### Emerging class: detection and update (T20)
+
+The S3 test set has 7,977 records, and 1,287 of them are Toluene, the class that was never seen in training.
+
+**(i) Detecting Toluene as "unknown".** A record is flagged unknown when the model's highest probability is below a threshold. We set the threshold on validation data so that about 5% of known records are flagged.
+
+| Model | AUROC (new vs known) | Toluene flagged | Known flagged | Open-set macro-F1 |
+|---|---|---|---|---|
+| XAI classifier (SHAP) | 0.43 | 69% | 79% | 0.18 |
+| Random Forest (original features) | 0.54 | 99% | 87% | 0.18 |
+
+Detection did not work. The AUROC is close to 0.5 (random guessing), and most *known* records were also flagged, instead of the expected 5%. The most likely reason is that the S3 test records come from later batches with sensor drift, so the model is unsure about almost everything, not only about Toluene. Confidence alone cannot separate a new class from drift.
+
+**(ii) Adding labeled Toluene examples and retraining.**
+
+| Labeled Toluene added | XAI macro-F1 | XAI Toluene recall | RF macro-F1 | RF Toluene recall |
+|---|---|---|---|---|
+| 0 | 0.318 | 0.00 | 0.406 | 0.00 |
+| 64 (5%) | 0.409 | 0.91 | 0.502 | 0.92 |
+| 129 (10%) | 0.438 | 0.96 | 0.532 | 0.97 |
+| 257 (20%) | 0.430 | 0.98 | 0.496 | 1.00 |
+
+With only 64 labeled examples, both models recognize more than 90% of Toluene. Macro-F1 stays low, because the known classes are still affected by drift. The Random Forest on the original features is better than the XAI classifier in every case.
+
 ## 4. Discussion (T21)
 
 - **Our fixes improved the results.** S0 went from 0.948 (first version) to 0.973.
@@ -51,7 +75,7 @@ Under P(X) shift, the ranking of features stayed almost the same as in S0 (Spear
 - **The hypothesis is only partly true.** The important features stay the same under P(X) shift, but the SHAP values of each record change because of sensor drift. That is why the model drops to about 0.42.
 - **P(Y) shift was handled well** (about 0.96), because only the class proportions changed.
 - **Concept drift reduces performance** as more labels are flipped.
-- **SHAP cannot create a new class.** The model never predicts Toluene in S3, because it never saw it during training. We would need an unknown-class detector, or new labeled data.
+- **SHAP cannot create a new class.** The model never predicts Toluene in S3, because it never saw it during training. Detecting it as unknown by confidence failed because of drift, but a small number of labeled examples (64) was enough to learn it. The SHAP features did not help here: the original features worked better.
 
 ## 5. Limitations
 
