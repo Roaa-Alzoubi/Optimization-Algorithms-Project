@@ -1,0 +1,43 @@
+scenario,variant,model,eval_set,n,train_seconds,accuracy,macro_precision,macro_recall,macro_f1,rare_class,n_rare,rare_recall
+S0_baseline,-,Baseline,test,655,1.5186,0.9878,0.9822,0.9875,0.9846,5,16,1.0
+S2_px,-,Baseline,test,4785,1.5186,0.5492,0.4608,0.4488,0.4352,5,114,0.0
+S1_region_15,old model (clean labels),Baseline,test,655,1.5186,0.8107,0.8589,0.7962,0.8155,5,31,0.5161
+S1_region_30,old model (clean labels),Baseline,test,655,1.5186,0.6809,0.7683,0.6936,0.6951,5,60,0.2667
+S1_region_45,old model (clean labels),Baseline,test,655,1.5186,0.5466,0.6538,0.5959,0.5707,5,89,0.1798
+S1_random_15,old model (clean labels),Baseline,test,655,1.5186,0.8382,0.803,0.7701,0.7831,5,24,0.4167
+S1_random_30,old model (clean labels),Baseline,test,655,1.5186,0.6992,0.6931,0.6342,0.6492,5,35,0.3143
+S1_random_45,old model (clean labels),Baseline,test,655,1.5186,0.542,0.5504,0.508,0.498,5,80,0.1125
+S1_region_15,retrained on drifted labels,Baseline,test,655,2.2747,0.971,0.9662,0.9749,0.97,5,31,1.0
+S1_region_30,retrained on drifted labels,Baseline,test,655,2.3483,0.9771,0.9789,0.9789,0.9787,5,60,1.0
+S1_region_45,retrained on drifted labels,Baseline,test,655,2.2434,0.9725,0.9739,0.9694,0.9715,5,89,0.9775
+S3_emerging,-,Baseline,test (batches 7-10),7977,1.7959,0.4458,0.4235,0.4458,0.4095,5,1287,0.0
+S3_emerging,-,Baseline,test_pure (hist_test),655,1.7959,0.9603,0.7981,0.819,0.8083,5,16,0.0
+S4_py,-,Baseline,test,1500,1.4284,0.9893,0.9818,0.9943,0.9876,3,60,1.0
+S0_baseline,-,Optimized-PSO,test,655,1.6739,0.9847,0.9795,0.9856,0.9823,5,16,1.0
+S2_px,-,Optimized-PSO,test,4785,1.6739,0.5392,0.4476,0.4377,0.4235,5,114,0.0
+S1_region_15,old model (clean labels),Optimized-PSO,test,655,1.6739,0.8076,0.8567,0.7942,0.8136,5,31,0.5161
+S1_region_30,old model (clean labels),Optimized-PSO,test,655,1.6739,0.6779,0.7664,0.6912,0.6932,5,60,0.2667
+S1_region_45,old model (clean labels),Optimized-PSO,test,655,1.6739,0.5435,0.652,0.5932,0.5688,5,89,0.1798
+S1_random_15,old model (clean labels),Optimized-PSO,test,655,1.6739,0.8351,0.8004,0.7681,0.7809,5,24,0.4167
+S1_random_30,old model (clean labels),Optimized-PSO,test,655,1.6739,0.6977,0.6915,0.6332,0.648,5,35,0.3143
+S1_random_45,old model (clean labels),Optimized-PSO,test,655,1.6739,0.5405,0.549,0.5068,0.4968,5,80,0.1125
+S1_region_15,retrained on drifted labels,Optimized-PSO,test,655,1.9169,0.9725,0.9707,0.9761,0.9731,5,31,1.0
+S1_region_30,retrained on drifted labels,Optimized-PSO,test,655,1.9496,0.974,0.9752,0.9756,0.9751,5,60,1.0
+S1_region_45,retrained on drifted labels,Optimized-PSO,test,655,1.8853,0.9786,0.9795,0.9779,0.9786,5,89,0.9888
+S3_emerging,-,Optimized-PSO,test (batches 7-10),7977,1.9912,0.4221,0.4024,0.4246,0.3796,5,1287,0.0
+S3_emerging,-,Optimized-PSO,test_pure (hist_test),655,1.9912,0.9573,0.7945,0.8146,0.8043,5,16,0.0
+S4_py,-,Optimized-PSO,test,1500,1.6731,0.9887,0.9816,0.9932,0.9869,3,60,1.0
+S0_baseline,-,Optimized-SA,test,655,1.8652,0.971,0.9339,0.9751,0.9506,5,16,1.0
+S2_px,-,Optimized-SA,test,4785,1.8652,0.5166,0.5668,0.4375,0.4223,5,114,0.0439
+S1_region_15,old model (clean labels),Optimized-SA,test,655,1.8652,0.7954,0.8106,0.7845,0.7933,5,31,0.5161
+S1_region_30,old model (clean labels),Optimized-SA,test,655,1.8652,0.6656,0.719,0.6807,0.6785,5,60,0.2667
+S1_region_45,old model (clean labels),Optimized-SA,test,655,1.8652,0.5328,0.606,0.5834,0.5581,5,89,0.1798
+S1_random_15,old model (clean labels),Optimized-SA,test,655,1.8652,0.8275,0.7785,0.7672,0.7723,5,24,0.4583
+S1_random_30,old model (clean labels),Optimized-SA,test,655,1.8652,0.687,0.6664,0.6286,0.6398,5,35,0.3429
+S1_random_45,old model (clean labels),Optimized-SA,test,655,1.8652,0.5328,0.5232,0.5002,0.4902,5,80,0.1125
+S1_region_15,retrained on drifted labels,Optimized-SA,test,655,2.1394,0.9634,0.9522,0.9686,0.9593,5,31,1.0
+S1_region_30,retrained on drifted labels,Optimized-SA,test,655,2.2051,0.971,0.9688,0.9729,0.9704,5,60,1.0
+S1_region_45,retrained on drifted labels,Optimized-SA,test,655,2.6086,0.9679,0.968,0.9643,0.966,5,89,0.9775
+S3_emerging,-,Optimized-SA,test (batches 7-10),7977,2.4752,0.43,0.4175,0.4347,0.3945,5,1287,0.0
+S3_emerging,-,Optimized-SA,test_pure (hist_test),655,2.4752,0.9511,0.7825,0.8104,0.7959,5,16,0.0
+S4_py,-,Optimized-SA,test,1500,2.363,0.98,0.9526,0.9865,0.9684,3,60,1.0

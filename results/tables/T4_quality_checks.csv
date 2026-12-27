@@ -1,0 +1,7 @@
+,value
+missing values (total),0.0
+duplicated rows,0.0
+constant features,0.0
+infinite values,0.0
+features with |skew| > 5,36.0
+fraction of cells with |z| > 5,0.0025425727893601726
