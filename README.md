@@ -290,3 +290,24 @@ Therefore, the baseline configuration was retained as
 the best-performing model.
 
 Detailed results are available in `reports/modeling/`.
+
+## 13. Preprocessing Tests
+
+Automated preprocessing tests are available in
+`tests/test_preprocessing.py`.
+
+The tests verify:
+- Acceptance of valid datasets.
+- Detection of missing feature values.
+- Rejection of invalid class labels.
+- StandardScaler fitting on training data only.
+- RobustScaler fitting on training data only.
+- Rejection of unsupported scaling methods.
+
+Run the tests using:
+
+```bash
+python -m pytest -q tests/test_preprocessing.py
+
+```
+Latest test result: **6 passed**.
