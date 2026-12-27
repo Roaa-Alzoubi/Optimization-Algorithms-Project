@@ -24,8 +24,8 @@ REFERENCE = "S0_baseline"
 PART = "test"
 TOP_K = 5
 
-GAS_NAMES = {1: "Ethanol", 2: "Ethylene", 3: "Ammonia",
-             4: "Acetaldehyde", 5: "Acetone", 6: "Toluene"}
+GAS_NAMES = {0: "Ethanol", 1: "Ethylene", 2: "Ammonia",
+             3: "Acetaldehyde", 4: "Acetone", 5: "Toluene"}
 
 
 def load(scenario, part=PART):
