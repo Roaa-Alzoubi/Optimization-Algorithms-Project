@@ -193,3 +193,25 @@ GA-FS (17) outperforms Top-17 RF Importance, Top-17 Mutual Information, and Rand
    - **GA-FS Stability Hypothesis:** While GA-FS cuts features by `86.72%` (`128 -> 17`) and beats RF/MI/Random-17 baselines on `hist_test`, it drops under `P(X)` shift (`0.3712` vs `0.4352` for all 128 features). Redundant sensors help buffer against covariate drift. Time-aware GA-FS (`batches 1–2 -> 3`, 25 features) partially mitigates this (`0.4020` on `S2_px`).
    - **Unknown Detectors Under Drift:** On `test_pure` (no drift), `Mahalanobis` (`0.9269` AUROC) and `XAI-optimized` (`0.9651` AUROC) detect `Toluene` cleanly with `<7%` false-unknown rate. Under `batches 7–10` drift, distance/confidence detectors suffer `59–81%` false-unknown rates, whereas `Isolation Forest` keeps false-unknown rate at `0.0746`.
    - **Pure vs Mixed Adaptation:** Isolating `adapt_newclass` yields `0.5145` Macro-F1 (`0.5649` emerging recall), while full `adapt` (`batches 4–6`) adds drift adaptation to reach `0.5617` Macro-F1.
+
+---
+
+## Section 7: Complementary Member 4 Study & Consistency Note (Tasks 8, 14–21)
+Member 4's full model comparison, cost/stability analysis, and 3-seed signed-SHAP study are in `reports/M4_XAI_section.md`, with tables `T8_full_comparison.csv`, `T14_shap_cost.csv`, `T15_stability_by_batch.csv`, `T16_hybrid.csv`, `T19_xai_results_PSO_summary.csv`, and `T20_*.csv`.
+
+### Best Model per Feature Set (`T8_full_comparison.csv`)
+| feature_set | n_features | model | val_macro_f1 | hist_test_macro_f1 | fit_seconds |
+| --- | --- | --- | --- | --- | --- |
+| all_128 | 128 | LogisticRegression | 0.9848 | 0.9764 | 0.21 |
+| ga_17 | 17 | RandomForest | 0.985 | 0.9773 | 0.24 |
+
+### SHAP Cost: 128 vs 17 GA Features (`T14_shap_cost.csv`)
+| feature_set | explainer | n_features | n_explained_records | fit_seconds | shap_seconds_median | shap_ms_per_record | shap_peak_memory_mb | shap_output_mb | hist_test_macro_f1 | time_vs_128 | memory_vs_128 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| all_128 | PSO | 128 | 655 | 0.26 | 0.53 | 0.814 | 10.1 | 3.84 | 0.9787 | 1.0 | 1.0 |
+| ga_17 | PSO | 17 | 655 | 0.22 | 1.31 | 2.007 | 6.1 | 0.51 | 0.9743 | 2.472 | 0.604 |
+
+- **T15 per-batch stability (M4):** Top-5 SHAP features remain 4–5 of 5 across future batches 7–10, while Spearman ρ vs S0 falls from `0.8603` (batch 7) to `0.6201` (batch 9); see `T15_stability_by_batch.csv` and `T15_stability_by_batch.png`.
+- **T18–T19 3-seed XAI study (M4):** Signed SHAP with out-of-fold/per-scenario explainers, PSO tuning, and hybrid raw+SHAP features are in `T19_xai_results_PSO_summary.csv` / `T16_hybrid.csv` / `xai_datasets/signed_PSO/` (see `xai_datasets/README.md`). Confidence-based unknown detection failed under covariate drift, but adding 64 labeled Toluene examples recovers >90% Toluene recall (`T20_unknown_detection.csv`, `T20_update_with_new_class.csv`).
+- **Reconciliation of XAI numbers (M4 vs M5):** Both protocols are retained deliberately. Sections 4–6 and `FINAL_*.csv` are the **M5 unified clean pipeline** (17 absolute-SHAP columns from `xai_datasets/m5_clean_shap/`, single seed, one consistent explainer across scenarios). M4's `T19_xai_results_PSO_summary.csv` is a **separate 3-seed signed/out-of-fold SHAP study** (`xai_datasets/signed_PSO/`) with per-scenario explainers and hybrid features. Differences in macro-F1 (e.g. `S1_region_30`) come from sign convention, leakage prevention, explainer scope, and seeds, not from inconsistent datasets. Both agree on the core conclusion: SHAP alone does not beat raw features; hybrid features help under hard shifts; SHAP cannot invent an unseen class.
+- **Concept-drift scenario check (`T5_S1_concept_drift_check.csv`):** Realized label flips are `15.0 / 30.0 / 45.0%` in train (`18.3 / 31.3 / 45.0%` in hist_test because the region threshold is calibrated on train only), and kNN agreement on changed records drops from `0.97–0.99` to `0.01–0.02`. Raw-feature RF remains strong on `S1_region_*` because the label permutation is a deterministic function of X and is learnable from drifted training labels, not because of a scenario bug.

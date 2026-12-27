@@ -95,4 +95,4 @@
 ## 3. الحالة الراهنة وشغل باقي الفريق
 1. **شغل Member 1 & 2:** مدموج مسبقاً على `main` ولم يتم لمسه نهائياً.
 2. **شغل Member 3 & 5 (أنتم):** منجز بالكامل ومختبر على فرع محلي `m3-m5-work` وجاهز للرفع (`push`) أو الدمج بدون أي تعارض.
-3. **شغل Member 4 (XAI/SHAP):** معلّق عليه Tasks 14–17. قمنا بتجهيز سكريبت M5 ليقرأ من `xai_datasets/` فور إنهائه.
+3. **شغل Member 4 (XAI/SHAP):** مكتمل ومدمج على `main` (T8، T14–T20). التفاصيل في `reports/M4_XAI_section.md`، وجداول `T8_full_comparison.csv` و`T14_shap_cost.csv` و`T15_stability_by_batch.csv` و`T16_hybrid.csv` و`T19_xai_results_PSO*` و`T20_*.csv`، والتوحيد مع تقرير M5 في `reports/final_report.md` القسم 7.
