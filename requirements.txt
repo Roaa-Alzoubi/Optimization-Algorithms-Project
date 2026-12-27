@@ -8,3 +8,6 @@ jupyter
 scipy
 joblib
 ipython
+shap
+xgboost
+python-docx
