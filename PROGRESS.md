@@ -72,7 +72,9 @@
     - `results/tables/T22_xai_S3_emerging.csv` (تقييم مرحلتين على XAI)
     - `results/tables/T22_full_4models.csv` (الجدول الكامل بـ 4 صفوف: Baseline, Optimized, XAI-retrained, XAI-optimized)
     - `results/tables/M5_S1_concept_drift_shap.csv` (تحليل Spearman rank correlation قبل/بعد قلب الـ labels: انخفاض من `0.8995` إلى `0.8039` في `S1_region`)
-    - `reports/final_report_m3_m5.md` (تغطية Tasks 21, 23, 24 كاملة بالأرقام الفعلية).
+    - `reports/final_report_m3_m5.md` & `reports/final_report.md` & `reports/final_report.docx` (التقرير الموحّد الشامل الأقسام 1–6 مع أرقام تلقائية من الجداول).
+    - `results/tables/FINAL_table1.csv`, `FINAL_table2_scenarios.csv`, `FINAL_with_ci.csv`, `FINAL_emerging.csv`, `FINAL_cost.csv` (مولّدة عبر `src/make_final_tables.py`).
+    - `results/tables/T6_ga_fs_seeds.csv` (5 seeds + Jaccard), `T6_lambda.csv`, `T6_time_aware.csv`, `T7_fs_baselines.csv`, `T13_drift_eval.csv`, `emerging_detectors.csv` (kNN, Mahalanobis, Isolation Forest عبر `src/models/m3_extensions.py`).
 
 ---
 

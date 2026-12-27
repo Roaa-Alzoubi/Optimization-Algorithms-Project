@@ -1,0 +1,10 @@
+stage,model_or_algo,time_seconds,notes
+"Feature Selection (T6 Binary GA, 128->17)",Binary GA (24x15),45.26,86.72% dimensionality reduction
+"HPO Search (T13, Budget=36, 128 feats)",PSO (3-seed mean),13.31,Best stability (std=0.0003)
+"HPO Search (T13, Budget=36, 128 feats)",GA (3-seed mean),8.56,Fastest search
+"HPO Search (T13, Budget=36, 128 feats)",SA (3-seed mean),10.25,Single-trajectory baseline
+"SHAP Generation (TreeExplainer, 17 feats)",10 scenarios (all splits),250.0,Reduced from ~1800s+ via GA-FS
+Final Model Training (S0_baseline),Baseline RF-200 (128),0.289,No HPO overhead
+Final Model Training (S0_baseline),Optimized PSO (128),0.253,+ PSO search cost
+Final Model Training (S0_baseline),GA-FS Baseline (17),0.239,Fastest inference/fit
+Final Model Training (S0_baseline),XAI-based retrained (17 SHAP),0.242,+ SHAP generation cost

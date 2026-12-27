@@ -325,7 +325,10 @@ def run_xai_pipeline(xai_dir=None):
             summ, pc = common.evaluate_predictions(yte, preds, rare_class=rare_cls)
             results.append({
                 "scenario": scen_label, "model": m_name,
-                "accuracy": round(summ["accuracy"], 4), "macro_f1": round(summ["macro_f1"], 4),
+                "accuracy": round(summ["accuracy"], 4),
+                "macro_precision": round(summ["macro_precision"], 4),
+                "macro_recall": round(summ["macro_recall"], 4),
+                "macro_f1": round(summ["macro_f1"], 4),
                 "rare_recall": round(summ.get("rare_recall", float("nan")), 4),
                 "n_rare": summ.get("n_rare", 0), "best_params": json.dumps(params),
             })

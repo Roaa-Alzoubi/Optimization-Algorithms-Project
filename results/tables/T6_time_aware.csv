@@ -1,0 +1,3 @@
+mode,n_features,val_macro_f1,hist_test_macro_f1,S2_px_macro_f1
+Random Stratified (train/val in batches 1-3),17,0.985,0.9773,0.3712
+"Time-Aware (train batches 1-2, val batch 3)",25,0.9419,0.9809,0.402
