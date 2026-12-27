@@ -1,0 +1,6 @@
+batch,n_records,spearman_rho,top5_overlap,top5_features,macro_f1
+S0 test (old),655,1.0,5,"S01_EMAi_0.1, S09_EMAi_0.1, S01_absdR, S02_EMAi_0.01, S11_EMAi_0.1",0.9743
+7,2202,0.8603,5,"S01_EMAi_0.1, S01_absdR, S11_EMAi_0.1, S09_EMAi_0.1, S02_EMAi_0.01",0.5932
+8,199,0.7157,4,"S01_EMAi_0.1, S02_EMAi_0.01, S09_EMAi_0.1, S01_absdR, S07_absdR",0.285
+9,254,0.6201,4,"S02_EMAi_0.01, S01_EMAi_0.1, S07_absdR, S09_EMAi_0.1, S01_absdR",0.5186
+10,2130,0.7328,4,"S01_EMAi_0.1, S09_EMAi_0.1, S02_EMAi_0.01, S01_absdR, S05_absdR",0.3194
