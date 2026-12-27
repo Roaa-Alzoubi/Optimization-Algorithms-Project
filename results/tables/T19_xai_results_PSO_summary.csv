@@ -1,0 +1,61 @@
+scenario,encoding,model,accuracy_mean,macro_f1_mean,macro_f1_std
+S0_baseline,signed,default RF-200,0.9755,0.9635,0.005
+S0_baseline,signed,PSO-tuned,0.9761,0.9638,0.0084
+S0_baseline,absolute,default RF-200,0.9715,0.9601,0.0053
+S0_baseline,absolute,PSO-tuned,0.9649,0.9511,0.0126
+S0_baseline,raw (17 GA),default RF-200,0.9863,0.9776,0.0002
+S0_baseline,hybrid (raw + signed SHAP),default RF-200,0.9812,0.9688,0.0106
+S2_px,signed,default RF-200,0.468,0.3802,0.0218
+S2_px,signed,PSO-tuned,0.496,0.4053,0.0215
+S2_px,absolute,default RF-200,0.4836,0.3621,0.0236
+S2_px,absolute,PSO-tuned,0.4802,0.3613,0.0074
+S2_px,raw (17 GA),default RF-200,0.4986,0.3817,0.0233
+S2_px,hybrid (raw + signed SHAP),default RF-200,0.5788,0.4454,0.0212
+S4_py,signed,default RF-200,0.9782,0.9619,0.0037
+S4_py,signed,PSO-tuned,0.9715,0.9476,0.0166
+S4_py,absolute,default RF-200,0.9736,0.9468,0.0092
+S4_py,absolute,PSO-tuned,0.9556,0.9029,0.0582
+S4_py,raw (17 GA),default RF-200,0.9829,0.9669,0.0098
+S4_py,hybrid (raw + signed SHAP),default RF-200,0.9873,0.9771,0.0017
+S3_emerging,signed,default RF-200,0.368,0.3508,0.0294
+S3_emerging,signed,PSO-tuned,0.3819,0.3643,0.0072
+S3_emerging,absolute,default RF-200,0.3901,0.3555,0.0376
+S3_emerging,absolute,PSO-tuned,0.3738,0.3395,0.0268
+S3_emerging,raw (17 GA),default RF-200,0.3879,0.3419,0.0101
+S3_emerging,hybrid (raw + signed SHAP),default RF-200,0.4301,0.3912,0.02
+S1_region_15,signed,default RF-200,0.9567,0.949,0.0036
+S1_region_15,signed,PSO-tuned,0.9512,0.9427,0.0124
+S1_region_15,absolute,default RF-200,0.9522,0.9511,0.009
+S1_region_15,absolute,PSO-tuned,0.9404,0.9379,0.0125
+S1_region_15,raw (17 GA),default RF-200,0.9715,0.9716,0.0011
+S1_region_15,hybrid (raw + signed SHAP),default RF-200,0.969,0.9687,0.0057
+S1_region_30,signed,default RF-200,0.9598,0.9584,0.0083
+S1_region_30,signed,PSO-tuned,0.943,0.9377,0.0178
+S1_region_30,absolute,default RF-200,0.9425,0.9409,0.0127
+S1_region_30,absolute,PSO-tuned,0.9237,0.9206,0.0383
+S1_region_30,raw (17 GA),default RF-200,0.9771,0.9757,0.0027
+S1_region_30,hybrid (raw + signed SHAP),default RF-200,0.9751,0.975,0.0011
+S1_region_45,signed,default RF-200,0.9491,0.9435,0.0116
+S1_region_45,signed,PSO-tuned,0.9227,0.9075,0.0172
+S1_region_45,absolute,default RF-200,0.9384,0.9329,0.0015
+S1_region_45,absolute,PSO-tuned,0.9028,0.8875,0.0534
+S1_region_45,raw (17 GA),default RF-200,0.971,0.9691,0.0025
+S1_region_45,hybrid (raw + signed SHAP),default RF-200,0.9705,0.9682,0.0029
+S1_random_15,signed,default RF-200,0.83,0.7707,0.0005
+S1_random_15,signed,PSO-tuned,0.8285,0.7691,0.0073
+S1_random_15,absolute,default RF-200,0.8183,0.7615,0.006
+S1_random_15,absolute,PSO-tuned,0.8082,0.7526,0.0057
+S1_random_15,raw (17 GA),default RF-200,0.8295,0.7751,0.0027
+S1_random_15,hybrid (raw + signed SHAP),default RF-200,0.8331,0.7779,0.0052
+S1_random_30,signed,default RF-200,0.6519,0.5878,0.0046
+S1_random_30,signed,PSO-tuned,0.6448,0.5726,0.0271
+S1_random_30,absolute,default RF-200,0.6453,0.5901,0.0095
+S1_random_30,absolute,PSO-tuned,0.6305,0.5709,0.0223
+S1_random_30,raw (17 GA),default RF-200,0.6489,0.5914,0.0015
+S1_random_30,hybrid (raw + signed SHAP),default RF-200,0.6748,0.6178,0.007
+S1_random_45,signed,default RF-200,0.4779,0.4342,0.0102
+S1_random_45,signed,PSO-tuned,0.4718,0.4278,0.0151
+S1_random_45,absolute,default RF-200,0.455,0.4109,0.0167
+S1_random_45,absolute,PSO-tuned,0.46,0.413,0.0194
+S1_random_45,raw (17 GA),default RF-200,0.4565,0.4232,0.0073
+S1_random_45,hybrid (raw + signed SHAP),default RF-200,0.5084,0.4657,0.0027

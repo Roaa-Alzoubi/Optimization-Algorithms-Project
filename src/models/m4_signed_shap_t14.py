@@ -13,11 +13,16 @@ Fixes over the first pipeline:
   5. XAI classifier retrained on SHAP (T18) and tuned with PSO on S0
      validation data (T19), for both signed and absolute encodings.
   6. Accuracy, macro-F1 and per-class recall for every scenario (T22).
+  7. Comparison with the raw 17 GA features and with hybrid features
+     (raw + signed SHAP), to see whether SHAP adds anything.
+  8. Repeated with 3 seeds (42, 123, 777): mean and std of every result.
 
 Outputs:
   xai_datasets/signed_<model>/<scenario>_<part>_shap_signed.csv
-  results/tables/T19_xai_results_<model>.csv
+  results/tables/T19_xai_results_<model>.csv          (every seed)
+  results/tables/T19_xai_results_<model>_summary.csv  (mean / std over seeds)
   results/tables/T19_xai_pso_params_<model>.json
+  results/tables/T16_hybrid.csv                       (raw vs SHAP vs hybrid)
 
 Usage (from project root):
   python src/models/m4_signed_shap_t14.py              (best HPO model)
@@ -145,11 +150,76 @@ def pso_tune(Xtr, ytr, Xva, yva, n_particles=8, n_iter=5):
     return decode(g), round(1 - pcost.min(), 4)
 
 
+def run_seed(seed, params, tag, idx, names, offset, s0, out_dir):
+    """Whole pipeline for one random seed. SHAP tables are written only for
+    the first seed (the official T16 tables)."""
+    global SEED
+    SEED = seed
+    write = out_dir is not None
+
+    # 1) SHAP, one explainer per scenario (own training data only)
+    shap_data = {}
+    for sc_name in common.list_scenarios(ROOT):
+        t0 = time.time()
+        sc = common.get_scenario(sc_name, ROOT, feature_idx=idx)
+        Xtr, ytr = np.asarray(sc["X_train"]), np.asarray(sc["y_train"])
+        model = rf(params).fit(Xtr, ytr)
+        parts = {"train": oof_shap(params, Xtr, ytr)}
+        for part in ["val", "test"]:
+            if f"X_{part}" in sc:
+                parts[part] = shap_both(model, np.asarray(sc[f"X_{part}"]))
+        if write:
+            for part, (signed, _, pred) in parts.items():
+                df = pd.DataFrame(signed, columns=[f"shap_{n}" for n in names])
+                df.insert(0, "record_id", np.arange(len(df)))
+                df["predicted_label"] = pred
+                df["target_label"] = np.asarray(sc[f"y_{part}"])
+                df.to_csv(out_dir / f"{sc_name}_{part}_shap_signed.csv", index=False)
+        unseen = sorted(set(np.unique(sc["y_test"])) - set(np.unique(ytr)))
+        shap_data[sc_name] = (sc, parts, unseen)
+        print(f"[seed {seed}] SHAP {sc_name:15s} {time.time() - t0:5.1f}s"
+              + (f" | unseen: {[gas_name(u, offset) for u in unseen]}" if unseen else ""))
+
+    # 2) Tune the XAI classifier once on historical S0 data (T19)
+    _, p0, _ = shap_data["S0_baseline"]
+    tuned = {}
+    for enc, k in [("signed", 0), ("absolute", 1)]:
+        tuned[enc] = pso_tune(p0["train"][k], s0["y_train"], p0["val"][k], s0["y_val"])
+        print(f"[seed {seed}] PSO ({enc}): val F1 {tuned[enc][1]}")
+
+    # 3) Evaluate every scenario (T18-T19, T22) + raw and hybrid features
+    rows = []
+    for sc_name, (sc, parts, unseen) in shap_data.items():
+        if "test" not in parts:
+            continue
+        yte = np.asarray(sc["y_test"])
+        labels = np.unique(np.concatenate([sc["y_train"], yte]))
+        Xtr_raw, Xte_raw = np.asarray(sc["X_train"]), np.asarray(sc["X_test"])
+        feats = {
+            "signed": (parts["train"][0], parts["test"][0]),
+            "absolute": (parts["train"][1], parts["test"][1]),
+            "raw (17 GA)": (Xtr_raw, Xte_raw),
+            "hybrid (raw + signed SHAP)": (np.hstack([Xtr_raw, parts["train"][0]]),
+                                           np.hstack([Xte_raw, parts["test"][0]])),
+        }
+        for enc, (Ftr, Fte) in feats.items():
+            runs = [("default RF-200", {"n_estimators": 200})]
+            if enc in tuned:
+                runs.append(("PSO-tuned", tuned[enc][0]))
+            for kind, p in runs:
+                pred = rf(p).fit(Ftr, sc["y_train"]).predict(Fte)
+                rows.append({"seed": seed, "scenario": sc_name, "explainer": tag,
+                             "encoding": enc, "model": kind,
+                             **metrics(yte, pred, offset, labels, unseen)})
+    return rows, {e: {"params": p, "val_macro_f1": f} for e, (p, f) in tuned.items()}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--algo", default="best", choices=["best", "GA", "PSO", "SA"])
     ap.add_argument("--baseline", action="store_true",
                     help="Use the team's fixed RF-200 as explainer")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[42, 123, 777])
     args = ap.parse_args()
     params, tag = load_params(args.algo, args.baseline)
     out_dir = XAI_DIR / f"signed_{tag}"
@@ -164,63 +234,32 @@ def main():
     print(f"{len(names)} GA features | labels {list(all_labels)} -> "
           + ", ".join(f"{l}={gas_name(l, offset)}" for l in all_labels))
 
-    # 1) SHAP tables, one explainer per scenario (own training data only)
-    shap_data = {}
-    for sc_name in common.list_scenarios(ROOT):
-        t0 = time.time()
-        sc = common.get_scenario(sc_name, ROOT, feature_idx=idx)
-        Xtr, ytr = np.asarray(sc["X_train"]), np.asarray(sc["y_train"])
-        model = rf(params).fit(Xtr, ytr)
-        parts = {"train": oof_shap(params, Xtr, ytr)}
-        for part in ["val", "test"]:
-            if f"X_{part}" in sc:
-                parts[part] = shap_both(model, np.asarray(sc[f"X_{part}"]))
-        for part, (signed, _, pred) in parts.items():
-            df = pd.DataFrame(signed, columns=[f"shap_{n}" for n in names])
-            df.insert(0, "record_id", np.arange(len(df)))
-            df["predicted_label"] = pred
-            df["target_label"] = np.asarray(sc[f"y_{part}"])
-            df.to_csv(out_dir / f"{sc_name}_{part}_shap_signed.csv", index=False)
-        unseen = sorted(set(np.unique(sc["y_test"])) - set(np.unique(ytr)))
-        shap_data[sc_name] = (sc, parts, unseen)
-        print(f"SHAP {sc_name:15s} done in {time.time() - t0:.1f}s"
-              + (f" | unseen class(es): {[gas_name(u, offset) for u in unseen]}"
-                 if unseen else ""))
-
-    # 2) Tune the XAI classifier once on historical S0 data (T19)
-    _, p0, _ = shap_data["S0_baseline"]
-    tuned = {}
-    for enc, k in [("signed", 0), ("absolute", 1)]:
-        t0 = time.time()
-        tuned[enc] = pso_tune(p0["train"][k], s0["y_train"], p0["val"][k], s0["y_val"])
-        print(f"PSO tuning ({enc}): val F1 {tuned[enc][1]} in {time.time() - t0:.0f}s "
-              f"-> {tuned[enc][0]}")
-    (TAB_DIR / f"T19_xai_pso_params_{tag}.json").write_text(json.dumps(
-        {e: {"params": p, "val_macro_f1": f} for e, (p, f) in tuned.items()}, indent=2))
-
-    # 3) Evaluate every scenario (T18-T19, T22)
-    rows = []
-    for sc_name, (sc, parts, unseen) in shap_data.items():
-        if "test" not in parts:
-            continue
-        yte = np.asarray(sc["y_test"])
-        labels = np.unique(np.concatenate([sc["y_train"], yte]))
-        for enc, k in [("signed", 0), ("absolute", 1)]:
-            for kind, p in [("XAI retrained", {"n_estimators": 200}),
-                            ("XAI optimized", tuned[enc][0])]:
-                clf = rf(p).fit(parts["train"][k], sc["y_train"])
-                pred = clf.predict(parts["test"][k])
-                rows.append({"scenario": sc_name, "explainer": tag, "encoding": enc,
-                             "model": kind,
-                             **metrics(yte, pred, offset, labels, unseen)})
-        r = [x for x in rows if x["scenario"] == sc_name]
-        print(f"{sc_name:15s} " + "  ".join(
-            f"{x['encoding'][:3]}/{x['model'][4:7]} F1={x['macro_f1']:.4f}" for x in r))
+    rows, pso = [], {}
+    for i, seed in enumerate(args.seeds):
+        r, t = run_seed(seed, params, tag, idx, names, offset, s0,
+                        out_dir if i == 0 else None)
+        rows += r
+        pso[str(seed)] = t
 
     res = pd.DataFrame(rows)
-    out = TAB_DIR / f"T19_xai_results_{tag}.csv"
-    res.to_csv(out, index=False)
-    print(f"\nSaved SHAP tables to {out_dir}\nSaved results to {out}")
+    res.to_csv(TAB_DIR / f"T19_xai_results_{tag}.csv", index=False)
+    (TAB_DIR / f"T19_xai_pso_params_{tag}.json").write_text(json.dumps(pso, indent=2))
+
+    keys = ["scenario", "encoding", "model"]
+    summ = res.groupby(keys, sort=False).agg(
+        accuracy_mean=("accuracy", "mean"), macro_f1_mean=("macro_f1", "mean"),
+        macro_f1_std=("macro_f1", "std")).round(4).reset_index()
+    summ.to_csv(TAB_DIR / f"T19_xai_results_{tag}_summary.csv", index=False)
+    hybrid = summ[summ["model"] == "default RF-200"]
+    hybrid.to_csv(TAB_DIR / "T16_hybrid.csv", index=False)
+
+    print(f"\nMacro-F1 mean +/- std over seeds {args.seeds}:")
+    table = summ.assign(f1=summ["macro_f1_mean"].map("{:.3f}".format) + " +/- "
+                        + summ["macro_f1_std"].fillna(0).map("{:.3f}".format))
+    print(table.pivot_table(index="scenario", columns=["encoding", "model"],
+                            values="f1", aggfunc="first", sort=False).to_string())
+    print(f"\nSaved SHAP tables (seed {args.seeds[0]}) to {out_dir}")
+    print(f"Saved {TAB_DIR / f'T19_xai_results_{tag}.csv'} (+ _summary.csv, T16_hybrid.csv)")
 
 
 if __name__ == "__main__":
