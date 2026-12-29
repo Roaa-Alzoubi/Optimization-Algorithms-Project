@@ -422,6 +422,8 @@ The T11 evaluation covers:
 
 ### Selected T11 Test Results
 
+> These values use the earlier T9 PSO run. The final tables (`results/tables/T22_table1_FINAL.csv`, `T22_table2_FINAL.csv`) use the T13 PSO model and take precedence.
+
 The following table reports Macro-F1 from the Notebook experiment.
 
 | Scenario / evaluation | Baseline | Optimized-PSO | Optimized-SA |

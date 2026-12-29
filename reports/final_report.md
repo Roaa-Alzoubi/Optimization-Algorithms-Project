@@ -14,6 +14,80 @@
   3. **S3 (Emerging Class):** `Toluene` (class 5) excluded from `train`/`val`; evaluated on `test_pure` (batches 1–3), `adapt_newclass` (467 pure Toluene records), `adapt` (batches 4–6), and `test` (batches 7–10).
   4. **S4 (Label Shift `P(Y)`):** Initial model trained on old proportions; `hist_test` bootstrapped to shifted proportions (`Acetaldehyde` rare at 4%).
 
+### Section 1b: Statistical Rigor and Controlled Shift Scenarios (Member 2)
+*(generated from `results/tables/FINAL_m2_scenario_ci.csv`, `T5_S4_seeds*.csv`, `T5_S1_random_seeds*.csv`, `S2b_*.csv`, `S2c_*.csv`, `T13_params_table.csv`; code: `notebooks/member2_final_upgrades.ipynb`)*
+
+- **Scenario file integrity (`T5_S1_recompute_diff.csv`, `data/scenarios/scenarios_freeze.json`):** the saved `S1_region_*` labels were re-computed independently (PC1 of the training split, threshold from the training split only, deterministic `numpy.linalg.eigh`); the number of records that differ from `scenarios.npz` is `0` for 15/30/45%. The file is hashed (SHA-256) and treated as canonical for every downstream result.
+- **One definition of "Optimized":** every final table uses the PSO model of the fair T13 comparison (`T13_hpo_best_models.json`: `{"n_estimators": 164, "max_depth": 29, "min_samples_split": 9, "min_samples_leaf": 2, "max_features": 0.1054, "class_weight": null}`). An earlier, different PSO run (`T9_best_params.json`) had produced a competing S2 value (`0.4235` vs `0.4454`).
+- **Bootstrap 95% confidence intervals (1,000 resamples of the unique test records, so the duplicated rows of S4 are not counted as independent; rare-class recall resampled within the rare class):**
+
+| Scenario | Model | Accuracy [95% CI] | Macro-F1 [95% CI] | Rare recall [95% CI] | n_rare |
+| --- | --- | --- | --- | --- | --- |
+| S0_baseline | Baseline | 0.988 [0.979, 0.995] | 0.985 [0.968, 0.996] | 1.000 [1.000, 1.000] | 16 |
+| S0_baseline | Optimized (PSO) | 0.982 [0.971, 0.991] | 0.979 [0.962, 0.991] | 1.000 [1.000, 1.000] | 16 |
+| S2_px | Baseline | 0.549 [0.535, 0.564] | 0.435 [0.423, 0.447] | 0.000 [0.000, 0.000] | 114 |
+| S2_px | Optimized (PSO) | 0.558 [0.543, 0.572] | 0.445 [0.434, 0.457] | 0.000 [0.000, 0.000] | 114 |
+| S4_py | Baseline | 0.989 [0.978, 0.999] | 0.988 [0.975, 0.999] | 1.000 [1.000, 1.000] | 60 |
+| S4_py | Optimized (PSO) | 0.988 [0.976, 0.998] | 0.985 [0.972, 0.997] | 0.983 [0.944, 1.000] | 60 |
+| S3_emerging (test, batches 7-10) | Baseline | 0.446 [0.434, 0.457] | 0.409 [0.400, 0.419] | 0.000 [0.000, 0.000] | 1287 |
+| S3_emerging (test, batches 7-10) | Optimized (PSO) | 0.438 [0.427, 0.448] | 0.401 [0.391, 0.410] | 0.000 [0.000, 0.000] | 1287 |
+| S1_region_30 (old_model) | Baseline | 0.681 [0.647, 0.718] | 0.695 [0.660, 0.731] | 0.267 [0.150, 0.383] | 60 |
+| S1_region_30 (old_model) | Optimized (PSO) | 0.675 [0.641, 0.713] | 0.690 [0.655, 0.726] | 0.267 [0.150, 0.383] | 60 |
+| S1_region_30 (retrained) | Baseline | 0.977 [0.965, 0.988] | 0.979 [0.966, 0.989] | 1.000 [1.000, 1.000] | 60 |
+| S1_region_30 (retrained) | Optimized (PSO) | 0.974 [0.960, 0.985] | 0.975 [0.961, 0.986] | 1.000 [1.000, 1.000] | 60 |
+
+  For `6` of `6` scenario/variant pairs the Baseline and Optimized macro-F1 intervals overlap, so the differences between tuned and default Random Forests are **not statistically distinguishable** at this sample size. XAI rows are reported by Member 5 (`FINAL_table2_scenarios.csv`) without intervals because their predictions are not stored.
+
+- **Multi-seed stability (5 seeds, `T5_S4_seeds_summary.csv`):** the S4 label-shift result does not depend on one resampling seed:
+
+| model | accuracy (mean ± std) | macro-F1 (mean ± std) |
+| --- | --- | --- |
+| Baseline | 0.9799 ± 0.0057 | 0.9709 ± 0.0070 |
+| Optimized | 0.9776 ± 0.0047 | 0.9646 ± 0.0048 |
+
+  For `S1_random_45` (Baseline RF, 5 flip seeds) macro-F1 is `0.492 ± 0.011` for the old model and `0.441 ± 0.014` after re-training on the drifted labels: re-training on random label noise does not recover performance (it is even lower), unlike the deterministic regional drift.
+
+- **Controlled covariate-shift scenarios (`S2b`, `S2c`; built from `hist_test` only, models trained once on clean `train`):**
+  - **S2b (selection shift):** records are drawn with probability proportional to `exp(beta * z)`, where `z` is the rank-normalised first principal component of the training data. Selection depends on `X` only, so `P(Y|X)` is unchanged by construction and the data stay inside the training support (30 draws per beta).
+
+| beta | mean shift (train SD) | class JSD | domain AUC | Baseline-128 F1 | Optimized-128 F1 | GA-17 F1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.0 | 0.003 | 0.003 | 0.506 | 0.986 | 0.98 | 0.981 |
+| 0.5 | 0.433 | 0.01 | 0.519 | 0.986 | 0.983 | 0.981 |
+| 1.0 | 0.707 | 0.027 | 0.609 | 0.991 | 0.988 | 0.984 |
+| 1.5 | 0.835 | 0.038 | 0.651 | 0.992 | 0.989 | 0.988 |
+| 2.0 | 0.924 | 0.053 | 0.702 | 0.994 | 0.989 | 0.989 |
+
+  - **S2c (translation shift):** a fixed `±1` vector on a random half of the features, scaled by `delta` training standard deviations, is added to every record (10 random vectors); labels are unchanged and the data move **outside** the training support.
+
+| delta (train SD) | Baseline-128 F1 | Optimized-128 F1 | GA-17 F1 |
+| --- | --- | --- | --- |
+| 0.0 | 0.985 | 0.979 | 0.977 |
+| 0.25 | 0.971 | 0.967 | 0.901 |
+| 0.5 | 0.92 | 0.917 | 0.786 |
+| 1.0 | 0.719 | 0.727 | 0.633 |
+| 1.5 | 0.637 | 0.656 | 0.54 |
+| 2.0 | 0.588 | 0.614 | 0.49 |
+| 3.0 | 0.562 | 0.577 | 0.422 |
+
+  **Reading.** Under strict covariate shift that stays inside the support (S2b) the Baseline macro-F1 remains between `0.986` and `0.994`; at the tested strengths a change in the density of `X` alone does not explain the collapse observed on batches 7–10 (macro-F1 `0.4352`). Performance degrades only when the data leave the training support (S2c): the Baseline falls from `0.985` to `0.719` at `delta = 1` and `0.589` at `delta = 2`, and the GA-selected 17-feature model degrades faster (`0.786` vs `0.920` at `delta = 0.5`), which gives a mechanistic reason for the drop of GA-FS on `S2_px`: with fewer features each shifted feature carries more weight. The largest Optimized-minus-Baseline difference under S2c (`0.026`) is smaller than the mean spread across offset vectors (`0.080`), so tuning does not change the picture. The real drift level (macro-F1 `0.435`) is reached by the Baseline at: never within the tested range (`delta` up to 3); by the GA-17 model at: `delta = 3`. Real sensor drift is structured and class-dependent, so S2c is a controlled approximation of the shift, not a replica.
+
+- **Optimizer settings (T12–T13; `T13_params_table.csv`, built from the result files and source code):** the Random-Forest search space shared by PSO, SA and GA is `{"n_estimators": [50, 250], "max_depth": [3, 40], "min_samples_split": [2, 20], "min_samples_leaf": [1, 10], "max_features": [0.03, 0.3]}; class_weight in {None, balanced}`.
+
+| Optimizer | Parameter | Settings / range tried | Selected | Budget |
+| --- | --- | --- | --- | --- |
+| GD | learning rate = factor/L | factor in [0.5, 1.0, 4.0, 8.0, 16.0, 32.0, 64.0] | lr=1.0757 (32.0/L) | 200 data passes |
+| SGD | learning rate = factor/L | factor in [0.05, 0.25, 1.0, 2.0, 4.0, 8.0] | lr=0.0336 (1.0/L), batch=16 | 200 data passes, 5 seeds |
+| SGD | mini-batch size | [16, 64, 256] | lr=0.0336 (1.0/L), batch=16 | 200 data passes, 5 seeds |
+| Newton | step damping | [0.1, 0.5, 1.0] + backtracking line search | damping=1.0 | 200 data passes (early stop at gap < 1e-10) |
+| SGD | learning rate | [0.001, 0.01]; momentum 0.9; batch 64 | 0.01 | 40 epochs, 10 seeds |
+| Adam | learning rate | [0.001, 0.01]; beta=(0.9, 0.999); batch 64 | 0.01 | 40 epochs, 10 seeds |
+| RMSprop | learning rate | [0.001, 0.01]; rho=0.9; batch 64 | 0.001 | 40 epochs, 10 seeds |
+| PSO | algorithm settings | {"n_particles": 6, "w": 0.7, "c1": 1.5, "c2": 1.5, "vmax": 0.3} | 164 trees, depth 29, split 9, leaf 2, max_features 0.1054, class_weight None | 36 evaluations |
+| SA | algorithm settings | {"T0": 0.01, "Tend": 0.0005, "sigma": 0.15} | 216 trees, depth 34, split 2, leaf 5, max_features 0.1372, class_weight None | 36 evaluations |
+| GA | algorithm settings | {"pop_size": 6, "cx_prob": 0.8, "mut_prob": 0.25, "mut_sigma": 0.15} | 193 trees, depth 27, split 9, leaf 2, max_features 0.1601, class_weight None | 36 evaluations |
+| GA | settings | {"POP_SIZE": 24, "GENERATIONS": 15, "TOURNAMENT_K": 3, "CROSSOVER_PROB": 0.8, "ELITISM": 2, "LAMBDA_PENALTY": 0.05, "MUTATION_PROB": "1/128"} | 17 of 128 features | 360 chromosomes (cached) |
+
 ---
 
 ## Section 2: Optimization-Based Feature Selection (Member 3, Tasks 6–7)
@@ -215,3 +289,52 @@ Member 4's full model comparison, cost/stability analysis, and 3-seed signed-SHA
 - **T18–T19 3-seed XAI study (M4):** Signed SHAP with out-of-fold/per-scenario explainers, PSO tuning, and hybrid raw+SHAP features are in `T19_xai_results_PSO_summary.csv` / `T16_hybrid.csv` / `xai_datasets/signed_PSO/` (see `xai_datasets/README.md`). Confidence-based unknown detection failed under covariate drift, but adding 64 labeled Toluene examples recovers >90% Toluene recall (`T20_unknown_detection.csv`, `T20_update_with_new_class.csv`).
 - **Reconciliation of XAI numbers (M4 vs M5):** Both protocols are retained deliberately. Sections 4–6 and `FINAL_*.csv` are the **M5 unified clean pipeline** (17 absolute-SHAP columns from `xai_datasets/m5_clean_shap/`, single seed, one consistent explainer across scenarios). M4's `T19_xai_results_PSO_summary.csv` is a **separate 3-seed signed/out-of-fold SHAP study** (`xai_datasets/signed_PSO/`) with per-scenario explainers and hybrid features. Differences in macro-F1 (e.g. `S1_region_30`) come from sign convention, leakage prevention, explainer scope, and seeds, not from inconsistent datasets. Both agree on the core conclusion: SHAP alone does not beat raw features; hybrid features help under hard shifts; SHAP cannot invent an unseen class.
 - **Concept-drift scenario check (`T5_S1_concept_drift_check.csv`):** Realized label flips are `15.0 / 30.0 / 45.0%` in train (`18.3 / 31.3 / 45.0%` in hist_test because the region threshold is calibrated on train only), and kNN agreement on changed records drops from `0.97–0.99` to `0.01–0.02`. Raw-feature RF remains strong on `S1_region_*` because the label permutation is a deterministic function of X and is learnable from drifted training labels, not because of a scenario bug.
+
+## Section 8: Gradient Optimizers and the P(X) / P(Y) Scenarios (Member 2, Tasks 5, 12, 13)
+### 8.1 GD, SGD and Newton on multinomial logistic regression
+All three were written in NumPy and use the same data, loss (cross-entropy with L2 = 0.001), zero initialisation and a budget of 200 data passes. Gradient and Hessian were checked against finite differences. Learning rates are multiples of 1/L, where L bounds the curvature: GD 0.5 to 64; SGD 0.05 to 8 with batch 16, 64, 256 and 5 seeds; Newton damping 1, 0.5, 0.1 and line search. The best setting per method is the one with the smallest final gap to the reference optimum f*.
+
+| Method | Best setting | Final loss gap | Passes to 1e-3 | Seconds (200 passes) | Val macro-F1 | Test macro-F1 | Test accuracy | Test F1 std | Seeds |
+|---|---|---|---|---|---|---|---|---|---|
+| GD | lr=1.0757 (32.0/L) | 0.01003 | not reached | 0.14 | 0.976 | 0.967 | 0.98 | 0.0 | 1 |
+| Newton | damping=1.0 | 0.00000 | 6 | 0.49 | 0.973 | 0.974 | 0.988 | 0.0 | 1 |
+| SGD | lr=0.0336 (1.0/L), batch=16 | 0.00086 | 147 | 0.55 | 0.974 | 0.973 | 0.987 | 0.0031 | 5 |
+
+![Loss gap against data passes](results/figures/fig09_gradient_convergence.png)
+
+Newton reached the strict tolerance in the fewest passes and reached the optimum, at the price of building a 774 x 774 Hessian in every pass. SGD also reached the tolerance, but needed many more passes. GD did not reach it with any tested step. Its step of 32/L ends with the smallest gap but oscillates strongly, while 16/L is smooth and ends at 0.022, so 32/L is close to the stability limit. Test macro-F1 differences are small on 655 records, so a lower training loss should not be read as better generalisation. All settings are in T12_gradient_methods_all_settings.csv.
+
+### 8.2 SGD, Adam and RMSprop on a small MLP (128-64-6)
+Batch 64, 40 epochs, 10 seeds; learning rate chosen from 0.001 and 0.01 by validation macro-F1.
+
+| Optimizer | lr | Val macro-F1 | Test macro-F1 | Epochs to 0.95 | Seconds |
+|---|---|---|---|---|---|
+| RMSprop | 0.001 | 0.978 ± 0.005 | 0.976 ± 0.006 | 3.3 | 0.21 |
+| Adam | 0.01 | 0.977 ± 0.008 | 0.971 ± 0.010 | 1.9 | 0.26 |
+| SGD | 0.01 | 0.974 ± 0.004 | 0.978 ± 0.004 | 2.6 | 0.17 |
+
+The validation differences are about the size of the seed-to-seed spread, so no optimizer is a clear winner.
+
+### 8.3 P(X) and P(Y): class shares, precision and recall
+Confidence intervals for these scenarios are in Section 1b. Class shares, precision (P) and recall (R) of the baseline:
+
+| Class | S0_baseline share | S0_baseline P / R | S2_px share | S2_px P / R | S4_py share | S4_py P / R |
+|---|---|---|---|---|---|---|
+| Ethanol | 0.189 | 0.99 / 0.98 | 0.189 | 0.43 / 0.71 | 0.450 | 1.00 / 0.98 |
+| Ethylene | 0.281 | 0.98 / 1.00 | 0.282 | 0.76 / 0.61 | 0.080 | 0.90 / 1.00 |
+| Ammonia | 0.122 | 0.99 / 1.00 | 0.122 | 0.32 / 0.54 | 0.300 | 1.00 / 1.00 |
+| Acetaldehyde | 0.116 | 1.00 / 0.96 | 0.116 | 0.42 / 0.30 | 0.040 | 1.00 / 1.00 |
+| Acetone | 0.267 | 0.99 / 0.99 | 0.268 | 0.84 / 0.53 | 0.100 | 1.00 / 0.99 |
+| Toluene | 0.024 | 0.94 / 1.00 | 0.024 | 0.00 / 0.00 | 0.030 | 1.00 / 1.00 |
+
+In S2 the class shares match the historical ones, yet accuracy falls sharply and Toluene recall is zero; PSO tuning on historical validation data does not remove this. S2 uses real later batches, so it also changes P(X|Y) and is not a pure covariate shift. In S4 the shares change while P(X|Y) is preserved and performance stays high. S4 is resampled from the historical test split, so it has few unique records and is a simulation, not a later time period.
+
+### 8.4 Controlled covariate shift
+The S2b and S2c tables are in Section 1b.
+
+![Controlled covariate shift](results/figures/fig_S2b_S2c_controlled_shift.png)
+
+A shift that stays inside the training support (S2b) does not lower macro-F1 here. A translation that leaves the support (S2c) does, and the 17-feature GA subset is hurt the most.
+
+### 8.5 Limitations
+S1 and S4 are built from historical-period records to isolate one kind of shift, so they are not later unseen records. The XAI old-model rows for S1 in Section 5 use SHAP values produced by a model trained on the drifted labels, so they should not be read as old-model results.

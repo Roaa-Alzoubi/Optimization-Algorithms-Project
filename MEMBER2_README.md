@@ -1,10 +1,13 @@
-# Member 2 contribution (add-on package)
+# Member 2: scenarios (T5), gradient optimizers (T12-13), P(X) / P(Y) evaluation
 
-Only NEW files; nothing here overwrites existing project files (README.md is intentionally not included).
+Run order: `notebooks/member2_scenarios_and_gradient_optimizers.ipynb`, then `notebooks/member2_final_upgrades.ipynb`, then `python src/build_final_report.py`.
 
-- notebooks/member2_scenarios_and_gradient_optimizers.ipynb : full notebook (Sections 4-6 scenarios T5, Section 9 GD/SGD/Newton + SGD/Adam/RMSprop T12-13, Section 10 P(X)/P(Y) evaluation)
-- results/tables/ : T5_*.csv (scenario evidence), T12_*.csv (gradient optimizers), T22_table2_scenario_specific.csv, deliverables_map_members_1_2.csv
-- results/figures/ : fig02-fig07 (shift evidence/scenarios), fig09-fig11 (optimizers)
-- reports/members_1_2_observations.md
-- src/common.py, src/hpo.py : helper modules required by the notebook
-- data/scenarios/scenarios.npz + scenarios_meta.json : generated scenario index files
+| Topic | Canonical files |
+|---|---|
+| Scenarios | `data/scenarios/scenarios.npz`, `scenarios_extra.npz`, `results/tables/T5_*.csv` |
+| Gradient optimizers (200 data passes each) | `results/tables/T12_*.csv`, `T13_params_table.csv`, `results/figures/fig09-fig11` |
+| Final tables | `results/tables/T22_table1_FINAL.csv`, `T22_table2_FINAL.csv`, `FINAL_m2_scenario_ci.csv` |
+| Controlled shift | `results/tables/S2b_*.csv`, `S2c_*.csv` |
+| Report text | `reports/member2_section.md` (appended to the final report by the build script) |
+
+"Optimized" in the final tables means the PSO model of the T13 comparison. Tables in `README.md` labelled "Notebook experiment" use the earlier T9 PSO run, so their numbers differ.

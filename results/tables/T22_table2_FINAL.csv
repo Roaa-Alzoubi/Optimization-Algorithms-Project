@@ -1,0 +1,65 @@
+Scenario,Model,Accuracy,Macro-F1,Rare/emerging-class recall,n_rare
+S0_baseline,Baseline,"0.988 [0.979, 0.995]","0.985 [0.968, 0.996]","1.000 [1.000, 1.000]",16
+S0_baseline,Optimized,"0.982 [0.971, 0.991]","0.979 [0.962, 0.991]","1.000 [1.000, 1.000]",16
+S0_baseline,XAI-based retrained,0.980,0.967,0.875,16
+S0_baseline,XAI-based optimized,0.979,0.969,0.875,16
+S2_px,Baseline,"0.549 [0.535, 0.564]","0.435 [0.423, 0.447]","0.000 [0.000, 0.000]",114
+S2_px,Optimized,"0.558 [0.543, 0.572]","0.445 [0.434, 0.457]","0.000 [0.000, 0.000]",114
+S2_px,XAI-based retrained,0.521,0.362,0.000,114
+S2_px,XAI-based optimized,0.464,0.340,0.018,114
+S4_py,Baseline,"0.989 [0.978, 0.999]","0.988 [0.975, 0.999]","1.000 [1.000, 1.000]",60
+S4_py,Optimized,"0.988 [0.976, 0.998]","0.985 [0.972, 0.997]","0.983 [0.944, 1.000]",60
+S4_py,XAI-based retrained,0.985,0.966,0.933,60
+S4_py,XAI-based optimized,0.984,0.965,0.917,60
+S3_emerging — test (batches 7-10),Baseline,"0.446 [0.434, 0.457]","0.409 [0.400, 0.419]","0.000 [0.000, 0.000]",1287
+S3_emerging — test (batches 7-10),Optimized,"0.438 [0.427, 0.448]","0.401 [0.391, 0.410]","0.000 [0.000, 0.000]",1287
+S3_emerging — test (batches 7-10),XAI-based retrained,0.372,0.311,0.000,1287
+S3_emerging — test (batches 7-10),XAI-based optimized,0.371,0.317,0.000,1287
+S1_region_15 — old_model,Baseline,"0.811 [0.782, 0.843]","0.816 [0.780, 0.849]","0.516 [0.323, 0.677]",31
+S1_region_15 — old_model,Optimized,"0.805 [0.776, 0.837]","0.811 [0.774, 0.845]","0.516 [0.323, 0.677]",31
+S1_region_15 — old_model,XAI-based retrained,0.879,0.846,0.452,31
+S1_region_15 — old_model,XAI-based optimized,0.919,0.877,0.452,31
+S1_region_15 — retrained,Baseline,"0.971 [0.957, 0.983]","0.970 [0.953, 0.983]","1.000 [1.000, 1.000]",31
+S1_region_15 — retrained,Optimized,"0.971 [0.957, 0.983]","0.972 [0.957, 0.984]","1.000 [1.000, 1.000]",31
+S1_region_15 — retrained,XAI-based retrained,0.963,0.965,0.935,31
+S1_region_15 — retrained,XAI-based optimized,0.963,0.962,0.903,31
+S1_region_30 — old_model,Baseline,"0.681 [0.647, 0.718]","0.695 [0.660, 0.731]","0.267 [0.150, 0.383]",60
+S1_region_30 — old_model,Optimized,"0.675 [0.641, 0.713]","0.690 [0.655, 0.726]","0.267 [0.150, 0.383]",60
+S1_region_30 — old_model,XAI-based retrained,0.623,0.601,0.150,60
+S1_region_30 — old_model,XAI-based optimized,0.693,0.641,0.133,60
+S1_region_30 — retrained,Baseline,"0.977 [0.965, 0.988]","0.979 [0.966, 0.989]","1.000 [1.000, 1.000]",60
+S1_region_30 — retrained,Optimized,"0.974 [0.960, 0.985]","0.975 [0.961, 0.986]","1.000 [1.000, 1.000]",60
+S1_region_30 — retrained,XAI-based retrained,0.962,0.962,0.933,60
+S1_region_30 — retrained,XAI-based optimized,0.960,0.962,0.950,60
+S1_region_45 — old_model,Baseline,"0.547 [0.507, 0.585]","0.571 [0.534, 0.606]","0.180 [0.101, 0.258]",89
+S1_region_45 — old_model,Optimized,"0.542 [0.505, 0.580]","0.568 [0.531, 0.603]","0.180 [0.101, 0.258]",89
+S1_region_45 — old_model,XAI-based retrained,0.382,0.368,0.124,89
+S1_region_45 — old_model,XAI-based optimized,0.496,0.447,0.090,89
+S1_region_45 — retrained,Baseline,"0.973 [0.960, 0.983]","0.971 [0.957, 0.984]","0.978 [0.944, 1.000]",89
+S1_region_45 — retrained,Optimized,"0.968 [0.954, 0.980]","0.966 [0.952, 0.980]","0.978 [0.944, 1.000]",89
+S1_region_45 — retrained,XAI-based retrained,0.962,0.960,0.944,89
+S1_region_45 — retrained,XAI-based optimized,0.965,0.964,0.944,89
+S1_random_15 — old_model,Baseline,"0.838 [0.811, 0.867]","0.783 [0.740, 0.825]","0.417 [0.208, 0.625]",24
+S1_random_15 — old_model,Optimized,"0.832 [0.806, 0.861]","0.777 [0.736, 0.819]","0.417 [0.208, 0.625]",24
+S1_random_15 — old_model,XAI-based retrained,0.724,0.676,0.375,24
+S1_random_15 — old_model,XAI-based optimized,0.701,0.656,0.375,24
+S1_random_15 — retrained,Baseline,"0.835 [0.808, 0.866]","0.779 [0.737, 0.820]","0.417 [0.208, 0.625]",24
+S1_random_15 — retrained,Optimized,"0.832 [0.806, 0.861]","0.776 [0.734, 0.818]","0.417 [0.208, 0.625]",24
+S1_random_15 — retrained,XAI-based retrained,0.792,0.730,0.333,24
+S1_random_15 — retrained,XAI-based optimized,0.769,0.724,0.417,24
+S1_random_30 — old_model,Baseline,"0.699 [0.666, 0.733]","0.649 [0.603, 0.692]","0.314 [0.171, 0.486]",35
+S1_random_30 — old_model,Optimized,"0.698 [0.664, 0.731]","0.648 [0.601, 0.691]","0.314 [0.171, 0.486]",35
+S1_random_30 — old_model,XAI-based retrained,0.391,0.335,0.086,35
+S1_random_30 — old_model,XAI-based optimized,0.328,0.299,0.114,35
+S1_random_30 — retrained,Baseline,"0.664 [0.629, 0.699]","0.610 [0.566, 0.651]","0.286 [0.143, 0.429]",35
+S1_random_30 — retrained,Optimized,"0.682 [0.649, 0.715]","0.626 [0.583, 0.667]","0.286 [0.143, 0.429]",35
+S1_random_30 — retrained,XAI-based retrained,0.542,0.483,0.200,35
+S1_random_30 — retrained,XAI-based optimized,0.543,0.486,0.229,35
+S1_random_45 — old_model,Baseline,"0.542 [0.501, 0.582]","0.498 [0.458, 0.534]","0.113 [0.050, 0.188]",80
+S1_random_45 — old_model,Optimized,"0.537 [0.496, 0.576]","0.493 [0.453, 0.530]","0.113 [0.050, 0.188]",80
+S1_random_45 — old_model,XAI-based retrained,0.240,0.196,0.075,80
+S1_random_45 — old_model,XAI-based optimized,0.211,0.164,0.062,80
+S1_random_45 — retrained,Baseline,"0.485 [0.447, 0.522]","0.453 [0.413, 0.487]","0.138 [0.075, 0.213]",80
+S1_random_45 — retrained,Optimized,"0.507 [0.467, 0.545]","0.469 [0.428, 0.505]","0.125 [0.062, 0.200]",80
+S1_random_45 — retrained,XAI-based retrained,0.341,0.293,0.087,80
+S1_random_45 — retrained,XAI-based optimized,0.324,0.277,0.087,80
