@@ -1,0 +1,31 @@
+{
+  "S2b": {
+    "source": "S0_baseline hist_test only",
+    "n_selected": 250,
+    "draws_per_beta": 30,
+    "beta_levels": [
+      0.0,
+      0.5,
+      1.0,
+      1.5,
+      2.0
+    ],
+    "z": "rank-normal transform (train empirical CDF) of PC1 of the training data (numpy eigh, float64)",
+    "p_y_given_x": "unchanged by construction (selection depends on X only)",
+    "p_y_changes_slightly": "class JSD reported in S2b_selection_shift_results.csv"
+  },
+  "S2c": {
+    "source": "S0_baseline hist_test only",
+    "delta_SD_levels": [
+      0.0,
+      0.25,
+      0.5,
+      1.0,
+      1.5,
+      2.0,
+      3.0
+    ],
+    "u": "+/-1 on a random half of the features (10 seeds)",
+    "labels": "unchanged"
+  }
+}

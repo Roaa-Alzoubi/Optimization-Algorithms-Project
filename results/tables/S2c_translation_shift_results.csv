@@ -1,0 +1,8 @@
+scenario,delta_SD,Baseline (128) macro-F1 mean,Baseline (128) macro-F1 std,Optimized (128) macro-F1 mean,Optimized (128) macro-F1 std,GA-FS baseline (17) macro-F1 mean,GA-FS baseline (17) macro-F1 std
+S2c translation,0.0,0.9846,0.0,0.9787,0.0,0.9773,0.0
+S2c translation,0.25,0.9711,0.0078,0.9668,0.0098,0.9011,0.0728
+S2c translation,0.5,0.9201,0.0382,0.9166,0.0483,0.7865,0.1331
+S2c translation,1.0,0.7187,0.0766,0.7269,0.0991,0.6329,0.2028
+S2c translation,1.5,0.6373,0.1163,0.6561,0.1018,0.5401,0.2187
+S2c translation,2.0,0.5885,0.1095,0.6143,0.1087,0.4903,0.22
+S2c translation,3.0,0.5621,0.133,0.5771,0.139,0.4216,0.2391

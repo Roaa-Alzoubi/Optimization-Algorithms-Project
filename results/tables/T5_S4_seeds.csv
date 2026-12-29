@@ -1,0 +1,11 @@
+scenario,seed,model,accuracy,macro_f1,rare_recall(Acetaldehyde)
+S4_py,0,Baseline,0.98467,0.97987,0.98333
+S4_py,0,Optimized,0.982,0.97192,0.93333
+S4_py,1,Baseline,0.972,0.96287,0.96667
+S4_py,1,Optimized,0.97133,0.9613,0.95
+S4_py,2,Baseline,0.97733,0.96708,0.9
+S4_py,2,Optimized,0.976,0.96329,0.86667
+S4_py,3,Baseline,0.986,0.97648,0.95
+S4_py,3,Optimized,0.98267,0.96666,0.86667
+S4_py,4,Baseline,0.97933,0.9684,0.93333
+S4_py,4,Optimized,0.976,0.96002,0.85

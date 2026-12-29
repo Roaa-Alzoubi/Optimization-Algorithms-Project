@@ -1,0 +1,13 @@
+group,optimizer,parameter,values_or_range_tried,selected,budget,selection_criterion
+Gradient (logistic regression),GD,learning rate = factor/L,"factor in [0.1, 0.5, 1.0, 4.0, 8.0]",lr=0.2689 (8.0/L),1000 iterations (full batch),smallest final loss gap to f*
+Gradient (logistic regression),SGD,learning rate = factor/L,"factor in [0.05, 0.25, 1.0]","lr=0.0336 (1.0/L), batch=16","25 epochs, 3 seeds",smallest final loss gap to f*
+Gradient (logistic regression),SGD,mini-batch size,"[16, 64, 256]","lr=0.0336 (1.0/L), batch=16","25 epochs, 3 seeds",smallest final loss gap to f*
+Gradient (logistic regression),Newton,step damping,"[0.1, 0.5, 1.0] + backtracking line search",damping=1.0,12 iterations (25 for the reference f*),smallest final loss gap to f*
+Deep learning (NumPy MLP 128-64-6),SGD,learning rate,"[0.001, 0.01]; momentum 0.9; batch 64",0.01,"40 epochs, 10 seeds",best validation macro-F1
+Deep learning (NumPy MLP 128-64-6),Adam,learning rate,"[0.001, 0.01]; beta=(0.9, 0.999); batch 64",0.01,"40 epochs, 10 seeds",best validation macro-F1
+Deep learning (NumPy MLP 128-64-6),RMSprop,learning rate,"[0.001, 0.01]; rho=0.9; batch 64",0.001,"40 epochs, 10 seeds",best validation macro-F1
+Metaheuristic HPO (RF),PSO / SA / GA,search space (unit cube -> RF),"{""n_estimators"": [50, 250], ""max_depth"": [3, 40], ""min_samples_split"": [2, 20], ""min_samples_leaf"": [1, 10], ""max_features"": [0.03, 0.3]}; class_weight in {None, balanced}",see rows below,"36 evaluations per run, seeds 42/123/777",min (1 - validation macro-F1)
+Metaheuristic HPO (RF),PSO,algorithm settings,"{""n_particles"": 6, ""w"": 0.7, ""c1"": 1.5, ""c2"": 1.5, ""vmax"": 0.3}","{""n_estimators"": 164, ""max_depth"": 29, ""min_samples_split"": 9, ""min_samples_leaf"": 2, ""max_features"": 0.1054, ""class_weight"": null}",36 evaluations,validation macro-F1 0.9811
+Metaheuristic HPO (RF),SA,algorithm settings,"{""T0"": 0.01, ""Tend"": 0.0005, ""sigma"": 0.15}","{""n_estimators"": 216, ""max_depth"": 34, ""min_samples_split"": 2, ""min_samples_leaf"": 5, ""max_features"": 0.1372, ""class_weight"": null}",36 evaluations,validation macro-F1 0.9794
+Metaheuristic HPO (RF),GA,algorithm settings,"{""pop_size"": 6, ""cx_prob"": 0.8, ""mut_prob"": 0.25, ""mut_sigma"": 0.15}","{""n_estimators"": 193, ""max_depth"": 27, ""min_samples_split"": 9, ""min_samples_leaf"": 2, ""max_features"": 0.1601, ""class_weight"": null}",36 evaluations,validation macro-F1 0.9806
+Feature selection (binary GA),GA,settings,"{""POP_SIZE"": 24, ""GENERATIONS"": 15, ""TOURNAMENT_K"": 3, ""CROSSOVER_PROB"": 0.8, ""ELITISM"": 2, ""LAMBDA_PENALTY"": 0.05, ""MUTATION_PROB"": ""1/128""}",17 of 128 features,360 chromosomes (cached),fitness = val macro-F1 - lambda * k/128
