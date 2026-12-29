@@ -1,8 +1,8 @@
 group,optimizer,parameter,values_or_range_tried,selected,budget,selection_criterion
-Gradient (logistic regression),GD,learning rate = factor/L,"factor in [0.1, 0.5, 1.0, 4.0, 8.0]",lr=0.2689 (8.0/L),1000 iterations (full batch),smallest final loss gap to f*
-Gradient (logistic regression),SGD,learning rate = factor/L,"factor in [0.05, 0.25, 1.0]","lr=0.0336 (1.0/L), batch=16","25 epochs, 3 seeds",smallest final loss gap to f*
-Gradient (logistic regression),SGD,mini-batch size,"[16, 64, 256]","lr=0.0336 (1.0/L), batch=16","25 epochs, 3 seeds",smallest final loss gap to f*
-Gradient (logistic regression),Newton,step damping,"[0.1, 0.5, 1.0] + backtracking line search",damping=1.0,12 iterations (25 for the reference f*),smallest final loss gap to f*
+Gradient (logistic regression),GD,learning rate = factor/L,"factor in [0.5, 1.0, 4.0, 8.0, 16.0, 32.0, 64.0]",lr=1.0757 (32.0/L),200 data passes,smallest final loss gap to f*
+Gradient (logistic regression),SGD,learning rate = factor/L,"factor in [0.05, 0.25, 1.0, 2.0, 4.0, 8.0]","lr=0.0336 (1.0/L), batch=16","200 data passes, 5 seeds",smallest final loss gap to f*
+Gradient (logistic regression),SGD,mini-batch size,"[16, 64, 256]","lr=0.0336 (1.0/L), batch=16","200 data passes, 5 seeds",smallest final loss gap to f*
+Gradient (logistic regression),Newton,step damping,"[0.1, 0.5, 1.0] + backtracking line search",damping=1.0,200 data passes (early stop at gap < 1e-10),smallest final loss gap to f*
 Deep learning (NumPy MLP 128-64-6),SGD,learning rate,"[0.001, 0.01]; momentum 0.9; batch 64",0.01,"40 epochs, 10 seeds",best validation macro-F1
 Deep learning (NumPy MLP 128-64-6),Adam,learning rate,"[0.001, 0.01]; beta=(0.9, 0.999); batch 64",0.01,"40 epochs, 10 seeds",best validation macro-F1
 Deep learning (NumPy MLP 128-64-6),RMSprop,learning rate,"[0.001, 0.01]; rho=0.9; batch 64",0.001,"40 epochs, 10 seeds",best validation macro-F1

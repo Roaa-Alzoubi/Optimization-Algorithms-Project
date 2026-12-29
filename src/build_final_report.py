@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import pandas as pd
 from docx import Document
+from docx.shared import Pt
 
 ROOT = Path(__file__).resolve().parent.parent
 TAB = ROOT / "results/tables"
@@ -156,28 +157,57 @@ Member 4's full model comparison, cost/stability analysis, and 3-seed signed-SHA
 - **Concept-drift scenario check (`T5_S1_concept_drift_check.csv`):** Realized label flips are `15.0 / 30.0 / 45.0%` in train (`18.3 / 31.3 / 45.0%` in hist_test because the region threshold is calibrated on train only), and kNN agreement on changed records drops from `0.97–0.99` to `0.01–0.02`. Raw-feature RF remains strong on `S1_region_*` because the label permutation is a deterministic function of X and is learnable from drifted training labels, not because of a scenario bug.
 """
 
+    from report_m2_section import build_m2_section
+    marker = "\n---\n\n## Section 2:"
+    assert marker in md, "Section 2 marker not found"
+    md = md.replace(marker, "\n" + build_m2_section(TAB) + marker, 1)
+
+    sec = REP / "member2_section.md"
+    if sec.exists():
+        md += "\n" + sec.read_text(encoding="utf-8")
+
     (REP / "final_report.md").write_text(md, encoding="utf-8")
 
     # Build clean DOCX from final_report.md
     doc = Document()
+    sec_ = doc.sections[0]
+    width = sec_.page_width - sec_.left_margin - sec_.right_margin
+    rows = []
+
+    def flush():
+        if not rows:
+            return
+        cells = [[c.strip() for c in r.strip("|").split("|")] for r in rows]
+        cells = [r for r in cells if not all(set(c) <= set("-: ") and c for c in r)]
+        tb = doc.add_table(rows=len(cells), cols=len(cells[0]))
+        tb.style = "Light Grid Accent 1"
+        for i, r in enumerate(cells):
+            for j, v in enumerate(r[:len(cells[0])]):
+                tb.cell(i, j).text = v
+                tb.cell(i, j).paragraphs[0].runs[0].font.size = Pt(7)
+        rows.clear()
+
     for line in md.splitlines():
-        s = line.strip()
+        s = line.strip().replace("**", "").replace("`", "")
+        if s.startswith("|"):
+            rows.append(s)
+            continue
+        flush()
         if not s or s == "---":
             continue
-        if s.startswith("# "):
+        if s.startswith("!["):
+            doc.add_picture(str(ROOT / s[s.index("](") + 2:-1]), width=width)
+        elif s.startswith("# "):
             doc.add_heading(s[2:], level=0)
         elif s.startswith("## "):
             doc.add_heading(s[3:], level=1)
         elif s.startswith("### "):
             doc.add_heading(s[4:], level=2)
-        elif s.startswith("|"):
-            # Skip markdown tables in plain-paragraph loop; handled below or as monospace/clean text
-            p = doc.add_paragraph(s)
-            p.paragraph_format.space_after = 0
         elif s.startswith("- "):
             doc.add_paragraph(s[2:], style="List Bullet")
         else:
             doc.add_paragraph(s)
+    flush()
     doc.save(REP / "final_report.docx")
     print("Generated reports/final_report.md and reports/final_report.docx!")
 
