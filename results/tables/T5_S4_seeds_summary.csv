@@ -1,0 +1,5 @@
+,accuracy,accuracy,macro_f1,macro_f1,rare_recall(Acetaldehyde),rare_recall(Acetaldehyde)
+,mean,std,mean,std,mean,std
+model,,,,,,
+Baseline,0.9799,0.0057,0.9709,0.007,0.9467,0.0321
+Optimized,0.9776,0.0047,0.9646,0.0048,0.8933,0.045

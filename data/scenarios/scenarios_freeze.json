@@ -1,0 +1,21 @@
+{
+  "base_npz_sha256": "0865d4e4e4c08dfc077f7410ed49e67116b2d93a9e57f26e0099f5395f057fd2",
+  "scenarios_npz_sha256": "0bfa47d431191025935433fadef54449889921893d2b029021d0cf4102221b31",
+  "s1_region": {
+    "15": {
+      "changed": 508,
+      "labels_sha256": "a791f64fafae6a02bc4fcfbf1115e281c557ceb7980ef0270682220f7966b58b"
+    },
+    "30": {
+      "changed": 982,
+      "labels_sha256": "3ff6146f12de685d6c5fed01e48cf33e9e5a1ef8809a17c1d6326a675eb21d22"
+    },
+    "45": {
+      "changed": 1462,
+      "labels_sha256": "722df99334eded30dc57094dea67ebd46357c7750c70d3b6370d4104b741ab09"
+    }
+  },
+  "recompute_rule": "PC1 of train (numpy eigh, float64); threshold = quantile of the TRAIN projection; region limited to the old window",
+  "max_records_differing_from_recompute": 0,
+  "note": "scenarios.npz is canonical: T11, T22, SHAP and M5 results were all computed from it. Do not regenerate it unless the whole team re-runs everything."
+}
