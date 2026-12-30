@@ -105,7 +105,7 @@
 | mean±std | 18.2±3.8 | 0.9832±0.0029 | 0.9785±0.0038 | 18.02±1.65 | mean_pairwise_jaccard=0.0782 |
 
 ### T7 Comparison Against Feature Selection Baselines (`T7_fs_baselines.csv`)
-GA-FS (17) outperforms Top-17 RF Importance, Top-17 Mutual Information, and Random-17 on both `hist_test` and `S2_px`.
+GA-FS (17) outperforms Top-17 RF Importance, Top-17 Mutual Information, and Random-17 on `hist_test` (`0.9773` vs `0.9765`, `0.9761`, `0.9725`). On `S2_px` (covariate shift), GA-FS (`0.3712`) outperforms RF (`0.3086`) and MI (`0.2793`), but is slightly below Random-17 (`0.3801`).
 
 | method | n_features | val_macro_f1 | hist_test_macro_f1 | S2_px_macro_f1 |
 | --- | --- | --- | --- | --- |
@@ -249,7 +249,7 @@ GA-FS (17) outperforms Top-17 RF Importance, Top-17 Mutual Information, and Rand
 | HPO Search (T13, Budget=36, 128 feats) | PSO (3-seed mean) | 13.31 | Best stability (std=0.0003) |
 | HPO Search (T13, Budget=36, 128 feats) | GA (3-seed mean) | 8.56 | Fastest search |
 | HPO Search (T13, Budget=36, 128 feats) | SA (3-seed mean) | 10.25 | Single-trajectory baseline |
-| SHAP Generation (TreeExplainer, 17 feats) | 10 scenarios (all splits) | 250.0 | Reduced from ~1800s+ via GA-FS |
+| SHAP Generation (TreeExplainer, 17 feats) | 10 scenarios (all splits) | 250.0 | Reduces SHAP output size/memory (`0.51 MB` vs `3.84 MB`, `6.1 MB` vs `10.1 MB` peak), though `ga_17` is slower per record (`2.007 ms` vs `0.814 ms`, `2.47x`) in `T14_shap_cost.csv` |
 | Final Model Training (S0_baseline) | Baseline RF-200 (128) | 0.289 | No HPO overhead |
 | Final Model Training (S0_baseline) | Optimized PSO (128) | 0.253 | + PSO search cost |
 | Final Model Training (S0_baseline) | GA-FS Baseline (17) | 0.239 | Fastest inference/fit |
@@ -265,7 +265,7 @@ GA-FS (17) outperforms Top-17 RF Importance, Top-17 Mutual Information, and Rand
    - **Emerging Class (`S3` Limitation):** SHAP values from a 5-class classifier cannot create an unseen 6th class label. On `S3_emerging` (`test`), XAI models reach only `0.3091` Macro-F1 after `adapt_newclass` update vs `0.5145` for raw-feature models.
 2. **Impact of Feature Selection, HPO, and Detectors (`T23`):**
    - **GA-FS Stability Hypothesis:** While GA-FS cuts features by `86.72%` (`128 -> 17`) and beats RF/MI/Random-17 baselines on `hist_test`, it drops under `P(X)` shift (`0.3712` vs `0.4352` for all 128 features). Redundant sensors help buffer against covariate drift. Time-aware GA-FS (`batches 1–2 -> 3`, 25 features) partially mitigates this (`0.4020` on `S2_px`).
-   - **Unknown Detectors Under Drift:** On `test_pure` (no drift), `Mahalanobis` (`0.9269` AUROC) and `XAI-optimized` (`0.9651` AUROC) detect `Toluene` cleanly with `<7%` false-unknown rate. Under `batches 7–10` drift, distance/confidence detectors suffer `59–81%` false-unknown rates, whereas `Isolation Forest` keeps false-unknown rate at `0.0746`.
+   - **Unknown Detectors Under Drift:** On `test_pure` (no drift), `Mahalanobis` (`0.9269` AUROC) and `XAI-optimized` (`0.9651` AUROC) detect `Toluene` cleanly with `<7%` false-unknown rate. Under `batches 7–10` drift, distance/confidence detectors suffer `59–81%` false-unknown rates and `AUROC < 0.5` (worse than random: `kNN = 0.2734`, `Mahalanobis = 0.3456`). `Isolation Forest` keeps false-unknown rate at `0.0746`, **but** achieves `unknown_recall = 0.0` (detects zero unknown samples) and `AUROC = 0.5065` (near random, and `0.4375 < 0.5` on `batch_7`).
    - **Pure vs Mixed Adaptation:** Isolating `adapt_newclass` yields `0.5145` Macro-F1 (`0.5649` emerging recall), while full `adapt` (`batches 4–6`) adds drift adaptation to reach `0.5617` Macro-F1.
 
 ---
